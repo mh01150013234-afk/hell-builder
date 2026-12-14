@@ -809,6 +809,21 @@
       ],
       "needsInternet": false,
       "native": true
+    },
+    {
+      "id": "cmd-channel",
+      "title": "قناة أوامر تانية",
+      "icon": "📡",
+      "desc": "قناة أوامر احتياطية على ntfy مش بتمر على تليجرام.",
+      "category": "جهاز",
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "needsInternet": true,
+      "native": true
     }
   ]
 }
