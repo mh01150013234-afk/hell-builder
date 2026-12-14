@@ -1,0 +1,43 @@
+{
+  "id": "prop-torch",
+  "status": "draft",
+  "createdAt": "2026-12-14T06:17:37.196Z",
+  "source": {
+    "repo": "cyb3rko/flashdim",
+    "url": "https://github.com/cyb3rko/flashdim",
+    "license": "Apache-2.0",
+    "stars": 1503,
+    "branch": "main"
+  },
+  "feature": {
+    "id": "torch",
+    "title": "كشاف / فلاش",
+    "why": "uses-feature camera.flash، app/src/main/kotlin/com/cyb3rko/flashdim/App.kt, app/src/main/kotlin/com/cyb3rko/flashdim/AppReviewManager.kt"
+  },
+  "module": {
+    "id": "prop-torch",
+    "title": "كشاف / فلاش",
+    "icon": "🧩",
+    "desc": "متولّد من cyb3rko/flashdim — uses-feature camera.flash، app/src/main/kotlin/com/cyb3rko/flashdim/App.kt, app/src/main/kotlin/com/cyb3rko/flashdim/AppReviewManager.kt",
+    "category": "مقترح",
+    "minSdk": 24,
+    "permissions": [
+      "android.permission.VIBRATE"
+    ],
+    "needsInternet": true,
+    "native": true,
+    "dependencies": [],
+    "manifest": {}
+  },
+  "screen": "Hell.registerModule({\n  id: 'prop-torch',\n  render: function (root, ctx) {\n    var card = Hell.el('div', 'card');\n    card.appendChild(Hell.el('h2', 'h2', \"كشاف / فلاش\"));\n    card.appendChild(Hell.el('p', 'muted', 'موديول متولّد من مشروع مفتوح المصدر: uses-feature camera.flash، app/src/main/kotlin/com/cyb3rko/flashdim/App.kt, app/src/main/kotlin/com/cyb3rko/flashdim/AppReviewManager.kt'));\n    var b = Hell.el('button', 'btn', 'افتح صفحة المشروع');\n    b.onclick = function () { ctx.native.openUrl(\"https://github.com/cyb3rko/flashdim\"); };\n    card.appendChild(b);\n    card.appendChild(Hell.el('p', 'muted', 'الشاشة دي مبدئية: بتحتاج كود الميزة نفسه يتضاف للموديول قبل ما تبقى كاملة.'));\n    root.appendChild(card);\n  }\n});\n",
+  "canTake": [
+    "الأذونات اللي التطبيق بيطلبها: الهزاز",
+    "شاشة مبدئية بالميزة ووصفها، وتظهر في التطبيق زي أي موديول تاني"
+  ],
+  "cannotTake": [
+    "أذونات مش مدعومة في الهيل بيلدر: فلاش",
+    "مكتبات برّه القائمة المسموحة (8 مكتبة)",
+    "الخدمات الشغالة في الخلفية في المشروع الأصلي مش بتتنقل تلقائي",
+    "كود الميزة نفسه (الكوتلن/الجافا) مش بيتحول تلقائي، الشاشة بتتولد مبدئية والكود بيتكتب بإيد"
+  ]
+}
