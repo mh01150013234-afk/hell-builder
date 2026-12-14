@@ -91,6 +91,14 @@
     <section id="tab-build" class="tabpane hidden">
       <h1 class="h1">ابني التطبيق</h1>
       <div id="buildSummary" class="card"></div>
+      <div class="card">
+        <div class="title">فين بياناتك</div>
+        <div class="muted">الكتالوج والموديولات: ريبو <strong>hell-builder</strong> الخاص على حسابك.<br>
+        قالب التطبيقات وكود الشاشات: ريبو <strong>hell-app-template</strong>.<br>
+        كل تطبيق بتبنيه: ريبو لوحده باسم التطبيق.<br>
+        مفيش خدمة تانية في النص: لو جيت هاب وقع، الأداة تفتح وتشتغل والبناء بس يستنى.</div>
+        <a class="linkbox" href="/api/backup" style="background:#1b1730;color:#7C4DFF;border:1px solid #7C4DFF">نزّل نسخة احتياطية (الكتالوج + كود الموديولات)</a>
+      </div>
       <button id="buildBtn" class="btn big">ابني APK</button>
       <div id="buildProgress" class="card hidden"></div>
       <div id="buildResult" class="hidden"></div>
@@ -152,6 +160,18 @@
     <button id="closePreview" class="icon-btn">✕</button>
   </div>
   <iframe id="previewFrame" title="preview"></iframe>
+</div>
+
+
+<div id="connPrompt" class="overlay hidden" style="background:rgba(0,0,0,.72)">
+  <div class="card" style="margin:auto;max-width:420px;width:92%">
+    <div class="title" style="font-size:18px">الموديول ده محتاج اتصال</div>
+    <p class="muted" id="connPromptModule"></p>
+    <p class="muted">اختار التطبيق هيتكلم مع العالم إزاي، وتقدر تغيّرها بعدين من تبويب الاتصال.</p>
+    <button class="btn" id="connPickTelegram">بوت تليجرام</button>
+    <button class="btn ghost" id="connPickVps">سيرفر VPS</button>
+    <button class="btn ghost" id="connPickLater" style="border-color:#2b3140;color:#98a1b3">بعدين</button>
+  </div>
 </div>
 
 <script src="/app.js"></script>

@@ -75,7 +75,8 @@
 
   function toggle(id) {
     var i = state.selected.indexOf(id);
-    if (i === -1) {
+    var justSelected = i === -1;
+    if (justSelected) {
       state.selected.push(id);
       if (state.order.indexOf(id) === -1) state.order.push(id);
     } else {
@@ -86,6 +87,11 @@
     renderOrder();
     renderSummary();
     setBadge();
+    if (justSelected) {
+      var mod = null;
+      state.catalog.forEach(function (m) { if (m.id === id) mod = m; });
+      if (needsConnection(mod) && state.channel === 'none') promptConnection(mod);
+    }
   }
 
   function setBadge() {
@@ -106,6 +112,7 @@
       var needs = [];
       if (m.needsInternet) needs.push('إنترنت');
       (m.permissions || []).forEach(function (p) { needs.push(p.replace('android.permission.', '')); });
+      if (m.connection) needs.push('اتصال: ' + (m.connection === 'telegram' ? 'تليجرام' : m.connection === 'vps' ? 'VPS' : m.connection));
       if (m.native === false) needs.push('مضافة يدويًا');
       card.innerHTML =
         '<div class="ico">' + (m.icon || '🧩') + '</div>' +
@@ -168,7 +175,16 @@
     box.innerHTML =
       '<div class="title">' + (state.appName || 'من غير اسم') + '</div>' +
       '<div class="muted">' + items.length + ' موديول: ' + items.map(function (m) { return m.title; }).join('، ') + '</div>' +
-      '<div class="muted">اللون: <span style="color:' + state.accent + '">' + state.accent + '</span></div>';
+      '<div class="muted">اللون: <span style="color:' + state.accent + '">' + state.accent + '</span></div>' +
+      (function () {
+        var needing = items.filter(function (m) { return m.connection || m.needsInternet; });
+        if (!needing.length) return '<div class="muted">الاتصال: مفيش موديول محتاج اتصال.</div>';
+        var ch = state.channel === 'telegram' ? 'بوت تليجرام' : state.channel === 'vps' ? 'سيرفر VPS' : 'مش متظبط';
+        return '<div class="muted" style="margin-top:6px">الاتصال: <strong>' + ch + '</strong><br>' +
+          needing.map(function (m) {
+            return '• ' + m.title + ' — ' + (state.channel === 'none' ? 'هيسأل جوه التطبيق' : ch);
+          }).join('<br>') + '</div>';
+      })();
   }
 
   function setTab(tab) {
@@ -237,6 +253,36 @@
     reader.readAsDataURL(file);
   }
 
+
+
+  function needsConnection(m) { return !!(m && (m.connection || m.needsInternet)); }
+
+  function promptConnection(m) {
+    var box = $('connPrompt');
+    if (!box) return;
+    $('connPromptModule').textContent = (m.icon || '') + ' ' + m.title + (m.connection ? ' — محتاج: ' + (m.connection === 'telegram' ? 'بوت تليجرام' : m.connection === 'vps' ? 'سيرفر VPS' : m.connection) : '');
+    box.classList.remove('hidden');
+    $('connPickTelegram').onclick = function () { chooseChannel('telegram'); };
+    $('connPickVps').onclick = function () { chooseChannel('vps'); };
+    $('connPickLater').onclick = function () { box.classList.add('hidden'); };
+  }
+
+  function chooseChannel(channel) {
+    state.channel = channel;
+    persist();
+    $('connPrompt').classList.add('hidden');
+    setTab('conn');
+    renderConn();
+    showToast('كمّل بيانات ' + (channel === 'telegram' ? 'البوت' : 'السيرفر'));
+  }
+
+  function showToast(msg) {
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2600);
+  }
 
   function connNeeding() {
     return orderedSelected().filter(function (m) { return m.needsInternet || m.connection; });
@@ -314,6 +360,44 @@
     };
   }
 
+
+  function selfTestModules(ids) {
+    return new Promise(function (resolve) {
+      var frame = document.createElement('iframe');
+      frame.style.cssText = 'position:fixed;left:-9999px;width:380px;height:640px';
+      document.body.appendChild(frame);
+      var asset = function (p) { return '/api/asset?path=' + p + '&v=3'; };
+      var mods = ids.map(function (id) { return { id: id, title: id, icon: '.' }; });
+      var config = 'window.HELL_CONFIG = ' + JSON.stringify({ appName: 'اختبار', accent: '#43A047', modules: mods, settings: {} }) + ';';
+      var scripts = ids.map(function (id) { return '<script src="' + asset('modules/' + id + '.js') + '"></script>'; }).join('');
+      frame.srcdoc = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+        '<link rel="stylesheet" href="' + asset('style.css') + '">' +
+        '<script>' + config + '</script><script src="' + asset('hell.js') + '"></script></head><body>' +
+        '<div id="app"><header id="topbar"><div id="brand"><span id="brandDot"></span><span id="appTitle"></span></div>' +
+        '<button id="aboutBtn" class="icon-btn">?</button></header><main id="screen"></main><nav id="tabbar"></nav></div>' +
+        scripts + '<script>Hell.start();</script></body></html>';
+      frame.onload = function () {
+        setTimeout(function () {
+          var out = [];
+          try {
+            var doc = frame.contentDocument;
+            var tabs = doc.querySelectorAll('#tabbar .tab');
+            ids.forEach(function (id, i) {
+              if (tabs[i]) tabs[i].click();
+              var screen = doc.getElementById('screen');
+              var text = screen ? screen.textContent : '';
+              out.push({ id: id, ok: text.indexOf('الميزة دي مش شغالة دلوقتي') === -1 });
+            });
+          } catch (e) {
+            ids.forEach(function (id) { out.push({ id: id, ok: false }); });
+          }
+          if (frame.parentNode) frame.parentNode.removeChild(frame);
+          resolve(out);
+        }, 900);
+      };
+    });
+  }
+
   function renderBuild() {
     var res = $('buildResult');
     var prog = $('buildProgress');
@@ -356,6 +440,7 @@
     var pct = build.progress || 10;
     prog.innerHTML =
       '<div class="muted">جاري البناء...</div>' +
+      (build.pairingCode ? '<div class="muted">كود الربط: <strong style="font-size:18px;letter-spacing:2px">' + build.pairingCode + '</strong> — اكتبه في شاشة "ربط التطبيق" جوه التطبيق بعد ما تنزله.</div>' : '') +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<ul class="steps">' + steps.map(function (s) {
         var cls = '';
@@ -373,6 +458,12 @@
     var btn = $('buildBtn');
     btn.disabled = true;
     btn.textContent = 'جاري التحضير...';
+    var needing = orderedSelected().filter(function (m) { return m.connection || m.needsInternet; });
+    if (needing.length && state.channel === 'none') {
+      var names = needing.map(function (m) { return m.title; }).join('، ');
+      var go = confirm('الموديولات دي محتاجة اتصال: ' + names + '\nمفيش قناة متظبطة، فهتسأل المستخدم جوه التطبيق.\nتحب تظبط الاتصال الأول؟');
+      if (go) { setTab('conn'); renderConn(); return; }
+    }
     var connection = collectConnection();
     if (connection === undefined) { btn.disabled = false; btn.textContent = 'ابني APK'; return; }
     var payload = {
@@ -498,10 +589,26 @@
     });
   }
 
+  function showBanner(text) {
+    var bar = document.getElementById('offlineBanner');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'offlineBanner';
+      bar.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#3a2a00;color:#ffd479;padding:8px 12px;font-size:12px;z-index:60;text-align:center';
+      document.body.appendChild(bar);
+    }
+    bar.textContent = text;
+    bar.style.display = text ? 'block' : 'none';
+  }
+
   function loadCatalog() {
     return api('/api/catalog').then(function (data) {
       state.catalog = data.modules || [];
       state.meta = data.meta || {};
+      try {
+        localStorage.setItem('hellbuilder_catalog_cache', JSON.stringify({ modules: state.catalog, meta: state.meta, at: Date.now() }));
+      } catch (e) {}
+      showBanner('');
       state.selected = state.selected.filter(function (id) {
         return state.catalog.some(function (m) { return m.id === id; });
       });
@@ -510,7 +617,24 @@
       renderSummary();
       setBadge();
     }).catch(function (e) {
-      $('catalogGrid').innerHTML = '<div class="card err">مش قادر أجيب الكتالوج: ' + e.message + '</div>';
+      var cached = null;
+      try { cached = JSON.parse(localStorage.getItem('hellbuilder_catalog_cache') || 'null'); } catch (err) { cached = null; }
+      if (cached && cached.modules && cached.modules.length) {
+        state.catalog = cached.modules;
+        state.meta = cached.meta || {};
+        state.selected = state.selected.filter(function (id) {
+          return state.catalog.some(function (m) { return m.id === id; });
+        });
+        renderCatalog();
+        renderOrder();
+        renderSummary();
+        setBadge();
+        var when = new Date(cached.at || Date.now());
+        showBanner('جيت هاب مش متاح دلوقتي — بتشوف آخر نسخة محفوظة من الكتالوج (' + when.toLocaleString('ar-EG') + '). البناء هيستنى لحد ما يرجع.');
+      } else {
+        showBanner('مفيش اتصال بجيت هاب ومفيش نسخة محفوظة من الكتالوج.');
+        $('catalogGrid').innerHTML = '<div class="card err">مش قادر أجيب الكتالوج: ' + e.message + '</div>';
+      }
     });
   }
 
@@ -600,15 +724,32 @@
         alert('مفيش ميزة اتحولت: ' + bad.map(function (b) { return b.reason; }).join(' / '));
         return;
       }
-      $('importMsg').textContent = 'اتولّد ' + ok.length + ' موديول من كود المشروع. جاري البناء...';
-      return api('/api/build', {
+      $('importMsg').textContent = 'اتولّد ' + ok.length + ' موديول — بيتجربوا لوحدهم قبل ما يتحفظوا.';
+      return selfTestModules(ok.map(function (r) { return r.module.id; })).then(function (tests) {
+        var failedIds = tests.filter(function (t) { return !t.ok; }).map(function (t) { return t.id; });
+        if (failedIds.length) {
+          return Promise.all(failedIds.map(function (id) {
+            return api('/api/modules?id=' + encodeURIComponent(id), { method: 'DELETE' }).catch(function () {});
+          })).then(function () {
+            alert('موديولات وقعت في الاختبار وشيلتها من الكتالوج: ' + failedIds.join('، '));
+            return loadCatalog().then(function () { return { modules: ok.filter(function (r) { return failedIds.indexOf(r.module.id) === -1; }) }; });
+          });
+        }
+        return { modules: ok };
+      }).then(function (passed) {
+        var good = passed.modules || [];
+        if (!good.length) {
+          throw new Error('مفيش موديول عدّى الاختبار');
+        }
+        return api('/api/build', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           appName: (importData.repo.split('/')[1] || 'app').slice(0, 30),
           accent: '#7C4DFF',
-          modules: ok.map(function (r) { return { id: r.module.id, title: r.module.title, icon: r.module.icon }; })
-        })
+            modules: good.map(function (r) { return { id: r.module.id, title: r.module.title, icon: r.module.icon }; })
+          })
+        });
       }).then(function (build) {
         state.build = {
           repo: build.repo,
@@ -714,6 +855,11 @@
       navigator.serviceWorker.register('/sw.js').catch(function () {});
     }
   }
+
+  window.__hb = { reloadCatalog: loadCatalog, state: state };
+
+  window.addEventListener('offline', function () { showBanner('النت قطع — الأداة شغالة، والبناء هيستنى.'); });
+  window.addEventListener('online', function () { showBanner(''); loadCatalog(); });
 
   init();
 })();

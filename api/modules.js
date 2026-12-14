@@ -15,6 +15,26 @@ function slug(text) {
 }
 
 module.exports = async function (req, res) {
+  if (req.method === 'DELETE') {
+    const id = String(req.query.id || '').trim();
+    if (!id) {
+      res.status(400).json({ error: 'id مطلوب' });
+      return;
+    }
+    try {
+      const catalog = await readCatalog();
+      const kept = catalog.modules.filter(function (m) { return m.id !== id; });
+      if (kept.length === catalog.modules.length) {
+        res.status(404).json({ error: 'الموديول مش موجود' });
+        return;
+      }
+      await writeCatalog(kept, catalog.sha, 'Remove module: ' + id);
+      res.status(200).json({ removed: id, count: kept.length });
+    } catch (e) {
+      res.status(500).json({ error: e.message });
+    }
+    return;
+  }
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'POST only' });
     return;
