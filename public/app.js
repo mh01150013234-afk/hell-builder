@@ -12,6 +12,8 @@
     tab: 'catalog'
   };
   var pollTimer = null;
+  var importSelection = [];
+  var importData = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -425,8 +427,11 @@
 
 
   function renderImportResult(data) {
+    importData = data;
+    importSelection = [];
     var box = $('importResult');
     box.innerHTML = '';
+
     var head = document.createElement('div');
     head.className = 'card';
     head.innerHTML =
@@ -442,43 +447,99 @@
       (data.permissions.length ? '<div class="muted" style="margin-top:8px">الأذونات: ' +
         data.permissions.map(function (p) { return p.title; }).join('، ') + '</div>' : '');
     box.appendChild(head);
+
+    var action = document.createElement('div');
+    action.className = 'card';
+    action.innerHTML = '<div class="title">اختار اللي تحبه في النسخة الجديدة</div>' +
+      '<div class="muted">اللي مش هتختاره مش هيدخل التطبيق خالص: لا شاشة ولا إذن ولا كود. وكل ميزة مختارة بتتولّد من كود المشروع نفسه.</div>';
+    var extractBtn = document.createElement('button');
+    extractBtn.className = 'btn big';
+    extractBtn.textContent = 'استخرج المختار وابنِ نسخة';
+    extractBtn.onclick = function () { runExtractBuild(extractBtn); };
+    action.appendChild(extractBtn);
+    box.appendChild(action);
+
     var listTitle = document.createElement('p');
     listTitle.className = 'muted';
     listTitle.textContent = 'المميزات اللي اتلقت (' + data.features.length + '):';
     box.appendChild(listTitle);
+
     data.features.forEach(function (f) {
       var card = document.createElement('div');
       card.className = 'card';
-      card.innerHTML = '<div class="title">' + f.title + '</div>' +
+      var row = document.createElement('div');
+      row.style.display = 'flex';
+      row.style.gap = '10px';
+      row.style.alignItems = 'flex-start';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.style.width = '22px';
+      cb.style.height = '22px';
+      cb.style.flex = '0 0 22px';
+      cb.onchange = function () {
+        var i = importSelection.indexOf(f.id);
+        if (cb.checked && i === -1) importSelection.push(f.id);
+        if (!cb.checked && i !== -1) importSelection.splice(i, 1);
+      };
+      var info = document.createElement('div');
+      info.innerHTML = '<div class="title">' + f.title + '</div>' +
         '<div class="desc muted">الدليل: ' + f.why + '</div>' +
         (f.library ? '<div class="muted">المكتبة: ' + f.library + '</div>' : '') +
         (f.permissions && f.permissions.length ? '<div class="muted">محتاج: ' + f.permissions.join(', ') + '</div>' : '');
-      var btn = document.createElement('button');
-      btn.className = 'btn ghost';
-      btn.textContent = 'احفظها كموديول في الكتالوج';
-      btn.onclick = function () {
-        btn.disabled = true;
-        btn.textContent = 'جاري الحفظ...';
-        api('/api/modules', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: f.title,
-            link: data.url,
-            desc: 'من ' + data.repo + ' (' + (data.license || 'رخصة غير معروفة') + ') — ' + f.why,
-            category: 'مضافة يدويًا'
-          })
-        }).then(function () {
-          btn.textContent = 'اتحفظت في الكتالوج';
-          return loadCatalog();
-        }).catch(function (e) {
-          btn.disabled = false;
-          btn.textContent = 'احفظها كموديول في الكتالوج';
-          alert('مش قادر أحفظ: ' + e.message);
-        });
-      };
-      card.appendChild(btn);
+      row.appendChild(cb);
+      row.appendChild(info);
+      card.appendChild(row);
+      card.appendChild(info);
       box.appendChild(card);
+    });
+  }
+
+  function runExtractBuild(btn) {
+    if (!importSelection.length) { alert('اختار ميزة واحدة على الأقل'); return; }
+    btn.disabled = true;
+    btn.textContent = 'بيستخرج من الكود...';
+    api('/api/extract', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ repo: importData.repo, features: importSelection })
+    }).then(function (data) {
+      var ok = (data.results || []).filter(function (r) { return r.ok; });
+      var bad = (data.results || []).filter(function (r) { return !r.ok; });
+      if (!ok.length) {
+        btn.disabled = false;
+        btn.textContent = 'استخرج المختار وابنِ نسخة';
+        alert('مفيش ميزة اتحولت: ' + bad.map(function (b) { return b.reason; }).join(' / '));
+        return;
+      }
+      $('importMsg').textContent = 'اتولّد ' + ok.length + ' موديول من كود المشروع. جاري البناء...';
+      return api('/api/build', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          appName: (importData.repo.split('/')[1] || 'app').slice(0, 30),
+          accent: '#7C4DFF',
+          modules: ok.map(function (r) { return { id: r.module.id, title: r.module.title, icon: r.module.icon }; })
+        })
+      }).then(function (build) {
+        state.build = {
+          repo: build.repo,
+          repoUrl: build.repoUrl,
+          appName: build.appName,
+          state: 'running',
+          step: 'run',
+          progress: 25
+        };
+        persist();
+        setTab('build');
+        renderProgress(state.build);
+        startPolling(build.repo);
+        return loadCatalog();
+      });
+    }).catch(function (e) {
+      alert('مش قادر أستخرج: ' + e.message);
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = 'استخرج المختار وابنِ نسخة';
     });
   }
 
