@@ -140,6 +140,18 @@
         ],
         "auto": true
       }
+    },
+    {
+      "id": "custom-amsk-hramy-ttba",
+      "title": "امسك حرامي تتبع",
+      "icon": "🧩",
+      "desc": "تبع العربية وابعت اللوكيشن على تليجرام، وشغّل المايك والكاميرا عن بعد.",
+      "category": "جهاز",
+      "permissions": [],
+      "needsInternet": true,
+      "native": false,
+      "link": "https://github.com/topics/anti-theft",
+      "addedAt": "2026-12-14T05:17:35.135Z"
     }
   ]
 }
