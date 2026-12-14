@@ -377,6 +377,47 @@
         ]
       },
       "license": "Apache-2.0"
+    },
+    {
+      "id": "vps-shell",
+      "title": "سيرفر VPS",
+      "icon": "🖥️",
+      "desc": "بيوصل بالسيرفر بتاعك عن طريق SSH (من خطوة الاتصال) وينفّذ أمر ويرجّع الناتج.",
+      "category": "جهاز",
+      "permissions": [
+        "android.permission.INTERNET"
+      ],
+      "needsInternet": true,
+      "native": true,
+      "bundle": true,
+      "connection": "vps",
+      "minSdk": 24,
+      "dependencies": [
+        {
+          "group": "com.github.mwiede",
+          "artifact": "jsch"
+        }
+      ],
+      "manifest": {
+        "activities": [
+          {
+            "name": "com.hellbuilder.app.modules.vpsshell.VpsActivity",
+            "exported": false
+          }
+        ]
+      },
+      "source": {
+        "bundle": "modules/vps-shell",
+        "libraries": [
+          {
+            "name": "JSch (mwiede fork)",
+            "coordinate": "com.github.mwiede:jsch",
+            "license": "BSD-3-Clause",
+            "url": "https://github.com/mwiede/jsch"
+          }
+        ]
+      },
+      "license": "BSD-3-Clause"
     }
   ]
 }

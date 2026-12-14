@@ -1,4 +1,5 @@
 const { readCatalog, writeCatalog } = require('./_gh');
+const proposals = require('./_proposals');
 
 function slug(text) {
   const map = {
@@ -15,6 +16,14 @@ function slug(text) {
 }
 
 module.exports = async function (req, res) {
+  // The review gate lives here: a proposal only becomes a module when it is
+  // approved. Kept in this function because the plan allows a fixed number.
+  if (req.method === 'GET' && req.query.proposals) {
+    return proposals(req, res);
+  }
+  if (req.method === 'POST' && (req.body || {}).action && (req.body || {}).id) {
+    return proposals(req, res);
+  }
   if (req.method === 'DELETE') {
     const id = String(req.query.id || '').trim();
     if (!id) {

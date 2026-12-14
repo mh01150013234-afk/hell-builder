@@ -198,6 +198,7 @@
     if (tab === 'conn') { renderConn(); }
     if (tab === 'build') { renderSummary(); renderBuild(); }
     if (tab === 'customize') { renderOrder(); renderCustomize(); }
+    if (tab === 'import') { renderProposals(); }
     window.scrollTo(0, 0);
   }
 
@@ -724,11 +725,99 @@
         '<div class="desc muted">الدليل: ' + f.why + '</div>' +
         (f.library ? '<div class="muted">المكتبة: ' + f.library + '</div>' : '') +
         (f.permissions && f.permissions.length ? '<div class="muted">محتاج: ' + f.permissions.join(', ') + '</div>' : '');
+      var proposeBtn = document.createElement('button');
+      proposeBtn.className = 'btn ghost small';
+      proposeBtn.textContent = 'اقترح موديول';
+      proposeBtn.onclick = function () { proposeFeature(f.id, proposeBtn); };
       row.appendChild(cb);
       row.appendChild(info);
+      row.appendChild(proposeBtn);
       card.appendChild(row);
       card.appendChild(info);
       box.appendChild(card);
+    });
+  }
+
+  function proposeFeature(featureId, btn) {
+    if (!importData) return;
+    btn.disabled = true;
+    btn.textContent = 'بيجهّز المقترح...';
+    api('/api/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ propose: true, repo: importData.repo, featureId: featureId })
+    }).then(function () {
+      btn.textContent = 'اتعمل مقترح';
+      return renderProposals();
+    }).catch(function (e) {
+      btn.disabled = false;
+      btn.textContent = 'اقترح موديول';
+      alert('مش قادر أجهّز المقترح: ' + e.message);
+    });
+  }
+
+  function renderProposals() {
+    var box = $('proposalsBox');
+    if (!box) return Promise.resolve();
+    return api('/api/modules?proposals=1').then(function (data) {
+      box.innerHTML = '';
+      var list = (data.proposals || []).filter(function (p) { return p.status === 'draft'; });
+      if (!list.length) {
+        box.innerHTML = '<div class="muted">مفيش مقترحات مستنية قرار.</div>';
+        return;
+      }
+      list.forEach(function (p) {
+        var card = document.createElement('div');
+        card.className = 'card';
+        var h = document.createElement('div');
+        h.className = 'h2';
+        h.textContent = p.title + ' — ' + p.repo;
+        card.appendChild(h);
+        (p.canTake || []).forEach(function (t) {
+          var d = document.createElement('div');
+          d.className = 'muted';
+          d.textContent = '✅ ' + t;
+          card.appendChild(d);
+        });
+        (p.cannotTake || []).forEach(function (t) {
+          var d = document.createElement('div');
+          d.className = 'muted';
+          d.textContent = '✖ ' + t;
+          card.appendChild(d);
+        });
+        var ok = document.createElement('button');
+        ok.className = 'btn';
+        ok.textContent = 'اعتمد';
+        ok.onclick = function () {
+          ok.disabled = true;
+          api('/api/modules', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: p.id, action: 'approve' })
+          }).then(function () {
+            return loadCatalog();
+          }).then(function () {
+            return renderProposals();
+          }).catch(function (e) { ok.disabled = false; alert('مش قادر أعتمد: ' + e.message); });
+        };
+        var no = document.createElement('button');
+        no.className = 'btn ghost';
+        no.textContent = 'ارفض';
+        no.onclick = function () {
+          no.disabled = true;
+          api('/api/modules', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: p.id, action: 'reject' })
+          }).then(function () { return renderProposals(); })
+            .catch(function (e) { no.disabled = false; alert(e.message); });
+        };
+        card.appendChild(ok);
+        card.appendChild(no);
+        box.appendChild(card);
+      });
+    }).catch(function () {
+      box.innerHTML = '<div class="muted">مش قادر أجيب المقترحات دلوقتي.</div>';
     });
   }
 

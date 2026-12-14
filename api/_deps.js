@@ -52,6 +52,12 @@ const ALLOWED = {
     source: 'https://github.com/zxing/zxing',
     why: 'قراءة QR والباركود'
   },
+  'com.github.mwiede:jsch': {
+    version: '0.2.20',
+    license: 'BSD-3-Clause',
+    source: 'https://github.com/mwiede/jsch',
+    why: 'اتصال SSH بالسيرفر'
+  },
   'org.osmdroid:osmdroid-android': {
     version: '6.1.18',
     license: 'Apache-2.0',
