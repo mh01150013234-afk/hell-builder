@@ -1,0 +1,74 @@
+{
+  "modules": [
+    {
+      "id": "login",
+      "title": "تسجيل الدخول",
+      "icon": "🔐",
+      "desc": "شاشة دخول وخروج بحساب محلي على الجهاز.",
+      "category": "حسابات",
+      "permissions": [],
+      "needsInternet": false,
+      "native": true
+    },
+    {
+      "id": "chat",
+      "title": "شات",
+      "icon": "💬",
+      "desc": "شات جاهز، بيبعت الرسايل لبوت تليجرام بتاعك.",
+      "category": "تواصل",
+      "permissions": [],
+      "needsInternet": true,
+      "native": true
+    },
+    {
+      "id": "gallery",
+      "title": "المعرض والكاميرا",
+      "icon": "🖼️",
+      "desc": "تصوير واختيار صور من المعرض وعرضهم في شبكة.",
+      "category": "محتوى",
+      "permissions": [],
+      "needsInternet": false,
+      "native": true
+    },
+    {
+      "id": "notifications",
+      "title": "إشعارات",
+      "icon": "🔔",
+      "desc": "إشعارات حقيقية على التليفون، فورية أو بعد وقت.",
+      "category": "جهاز",
+      "permissions": ["android.permission.POST_NOTIFICATIONS"],
+      "needsInternet": false,
+      "native": true
+    },
+    {
+      "id": "profile",
+      "title": "الملف الشخصي",
+      "icon": "👤",
+      "desc": "صورة واسم ونبذة، ومشاركة الملف.",
+      "category": "حسابات",
+      "permissions": [],
+      "needsInternet": false,
+      "native": true
+    },
+    {
+      "id": "notes",
+      "title": "مفكرة",
+      "icon": "📝",
+      "desc": "ملاحظات سريعة بتتحفظ على الجهاز.",
+      "category": "محتوى",
+      "permissions": [],
+      "needsInternet": false,
+      "native": true
+    },
+    {
+      "id": "webpage",
+      "title": "روابط",
+      "icon": "🌐",
+      "desc": "افتح أي موقع أو احفظ روابطك في التطبيق.",
+      "category": "محتوى",
+      "permissions": [],
+      "needsInternet": true,
+      "native": true
+    }
+  ]
+}

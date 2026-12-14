@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/build.js": { "maxDuration": 60 },
+    "api/status.js": { "maxDuration": 30 },
+    "api/modules.js": { "maxDuration": 30 }
+  }
+}
