@@ -18,9 +18,7 @@ const SHELL = [
   'app/build.gradle.kts',
   'app/src/main/res/xml/file_paths.xml',
   'app/src/main/java/com/hellbuilder/app/MainActivity.kt',
-  'app/src/main/java/com/hellbuilder/app/HellTrackService.kt',
   'app/src/main/java/com/hellbuilder/app/Telegram.kt',
-  'app/src/main/java/com/hellbuilder/app/BootReceiver.kt',
   'app/src/main/java/com/hellbuilder/app/NativeCapture.kt',
   'app/src/main/java/com/hellbuilder/app/CameraStill.kt'
 ];
@@ -101,6 +99,27 @@ module.exports = async function (req, res) {
       } catch (e) {
       }
     }
+    // 1b) drop shell files the template no longer has, so a rebuild matches a
+    // fresh app instead of carrying dead classes forward.
+    try {
+      const shellDir = 'app/src/main/java/com/hellbuilder/app';
+      const existing = await gh('/repos/' + repo + '/contents/' + shellDir + '?ref=main');
+      const REMOVED = ['HellTrackService.kt', 'BootReceiver.kt'];
+      const keep = {};
+      SHELL.forEach(function (path) { keep[path.split('/').pop()] = true; });
+      if (Array.isArray(existing)) {
+        for (const f of existing) {
+          if (f.type !== 'file' || !f.name.endsWith('.kt')) continue;
+          if (keep[f.name] && REMOVED.indexOf(f.name) < 0) continue;
+          await gh('/repos/' + repo + '/contents/' + shellDir + '/' + f.name, {
+            method: 'DELETE',
+            body: JSON.stringify({ message: 'Remove stale shell file: ' + f.name, sha: f.sha, branch: 'main' })
+          });
+        }
+      }
+    } catch (e) {
+    }
+
     // 2) module bundles for the selected modules
     for (const m of modules) {
       const files = await listDir('modules/' + m.id);
