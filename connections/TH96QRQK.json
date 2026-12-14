@@ -1,0 +1,10 @@
+{
+  "channel": "telegram",
+  "data": {
+    "token": "123456789:AAHfake_test_token_do_not_use_1234567",
+    "chatId": "987654321",
+    "botUsername": "@test_hell_bot"
+  },
+  "appName": "شات تجربة",
+  "createdAt": "2026-12-14T04:24:58.868Z"
+}
