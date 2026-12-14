@@ -167,7 +167,7 @@
 
   function setTab(tab) {
     state.tab = tab;
-    ['catalog', 'customize', 'build', 'add'].forEach(function (t) {
+    ['catalog', 'customize', 'build', 'add', 'import'].forEach(function (t) {
       $('tab-' + t).classList.toggle('hidden', t !== tab);
     });
     Array.prototype.forEach.call(document.querySelectorAll('#tabbar .tab'), function (b) {
@@ -423,6 +423,84 @@
     });
   }
 
+
+  function renderImportResult(data) {
+    var box = $('importResult');
+    box.innerHTML = '';
+    var head = document.createElement('div');
+    head.className = 'card';
+    head.innerHTML =
+      '<div class="title">' + data.repo + '</div>' +
+      '<div class="muted">' + (data.description || '') + '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' +
+        '<span class="chip">' + data.stars + ' نجمة</span>' +
+        '<span class="chip">' + (data.license || 'رخصة غير معروفة') + '</span>' +
+        '<span class="chip">' + data.stats.activities + ' شاشة</span>' +
+        '<span class="chip">' + data.stats.services + ' خدمة</span>' +
+        '<span class="chip">' + data.stats.dependencies + ' مكتبة</span>' +
+      '</div>' +
+      (data.permissions.length ? '<div class="muted" style="margin-top:8px">الأذونات: ' +
+        data.permissions.map(function (p) { return p.title; }).join('، ') + '</div>' : '');
+    box.appendChild(head);
+    var listTitle = document.createElement('p');
+    listTitle.className = 'muted';
+    listTitle.textContent = 'المميزات اللي اتلقت (' + data.features.length + '):';
+    box.appendChild(listTitle);
+    data.features.forEach(function (f) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = '<div class="title">' + f.title + '</div>' +
+        '<div class="desc muted">الدليل: ' + f.why + '</div>' +
+        (f.library ? '<div class="muted">المكتبة: ' + f.library + '</div>' : '') +
+        (f.permissions && f.permissions.length ? '<div class="muted">محتاج: ' + f.permissions.join(', ') + '</div>' : '');
+      var btn = document.createElement('button');
+      btn.className = 'btn ghost';
+      btn.textContent = 'احفظها كموديول في الكتالوج';
+      btn.onclick = function () {
+        btn.disabled = true;
+        btn.textContent = 'جاري الحفظ...';
+        api('/api/modules', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: f.title,
+            link: data.url,
+            desc: 'من ' + data.repo + ' (' + (data.license || 'رخصة غير معروفة') + ') — ' + f.why,
+            category: 'مضافة يدويًا'
+          })
+        }).then(function () {
+          btn.textContent = 'اتحفظت في الكتالوج';
+          return loadCatalog();
+        }).catch(function (e) {
+          btn.disabled = false;
+          btn.textContent = 'احفظها كموديول في الكتالوج';
+          alert('مش قادر أحفظ: ' + e.message);
+        });
+      };
+      card.appendChild(btn);
+      box.appendChild(card);
+    });
+  }
+
+  function runImport() {
+    var url = $('importUrl').value.trim();
+    if (!url) { $('importMsg').textContent = 'اكتب لينك الريبو'; return; }
+    var btn = $('importBtn');
+    btn.disabled = true;
+    btn.textContent = 'بيفحص...';
+    $('importMsg').textContent = 'بيقرا الريبو، ممكن ياخد شوية ثواني.';
+    api('/api/import?repo=' + encodeURIComponent(url)).then(function (data) {
+      $('importMsg').textContent = 'خلص الفحص.';
+      renderImportResult(data);
+    }).catch(function (e) {
+      $('importMsg').textContent = 'مش قادر أفحص المشروع: ' + e.message;
+      $('importResult').innerHTML = '';
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = 'افحص المشروع';
+    });
+  }
+
   function init() {
     load();
     buildSwatches();
@@ -466,6 +544,7 @@
     $('closePreview').onclick = function () { $('previewOverlay').classList.add('hidden'); };
     $('buildBtn').onclick = startBuild;
     $('addBtn').onclick = addModule;
+    $('importBtn').onclick = runImport;
 
     setTab(state.tab || 'catalog');
     loadCatalog();

@@ -56,6 +56,19 @@
       <div id="buildResult" class="hidden"></div>
     </section>
 
+
+    <section id="tab-import" class="tabpane hidden">
+      <h1 class="h1">استيراد مشروع</h1>
+      <p class="muted">حط لينك ريبو أندرويد على جيت هاب، والأداة تقرا المانيفست والجريدل وتطلّعلك المميزات اللي جواه فعلًا، كل واحدة بدليلها.</p>
+      <div class="card">
+        <label class="lbl">لينك الريبو</label>
+        <input id="importUrl" type="text" placeholder="https://github.com/owner/repo" />
+        <button id="importBtn" class="btn">افحص المشروع</button>
+        <p id="importMsg" class="muted"></p>
+      </div>
+      <div id="importResult"></div>
+    </section>
+
     <section id="tab-add" class="tabpane hidden">
       <h1 class="h1">أضف موديول بنفسك</h1>
       <p class="muted">اكتب اسم المكتبة أو حط لينكها، وهيضاف للكتالوج بتاعك على طول.</p>
@@ -87,6 +100,7 @@
     <button class="tab active" data-tab="catalog"><span>🧩</span>الكتالوج</button>
     <button class="tab" data-tab="customize"><span>🎨</span>تخصيص</button>
     <button class="tab" data-tab="build"><span>⚙️</span>بناء</button>
+    <button class="tab" data-tab="import"><span>📥</span>استيراد</button>
     <button class="tab" data-tab="add"><span>➕</span>موديول</button>
   </nav>
 </div>
