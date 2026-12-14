@@ -208,7 +208,25 @@
         ]
       },
       "license": "Apache-2.0",
-      "bundle": true
+      "bundle": true,
+      "bot": [
+        {
+          "command": "loc",
+          "label": "📍 الموقع"
+        },
+        {
+          "command": "photo",
+          "label": "📷 صورة"
+        },
+        {
+          "command": "mic",
+          "label": "🎙️ تسجيل"
+        },
+        {
+          "command": "stop",
+          "label": "⏹️ إيقاف"
+        }
+      ]
     },
     {
       "id": "remote-mic",
@@ -256,7 +274,13 @@
         ]
       },
       "license": "Apache-2.0",
-      "bundle": true
+      "bundle": true,
+      "bot": [
+        {
+          "command": "mic",
+          "label": "🎙️ تسجيل"
+        }
+      ]
     },
     {
       "id": "remote-camera",
@@ -296,7 +320,13 @@
         ]
       },
       "license": "Apache-2.0",
-      "bundle": true
+      "bundle": true,
+      "bot": [
+        {
+          "command": "photo",
+          "label": "📷 صورة"
+        }
+      ]
     },
     {
       "id": "hide-icon",
@@ -336,7 +366,17 @@
       },
       "license": "Apache-2.0",
       "bundle": true,
-      "dependencies": []
+      "dependencies": [],
+      "bot": [
+        {
+          "command": "hide",
+          "label": "🫥 اخفي الأيقونة"
+        },
+        {
+          "command": "show",
+          "label": "👁️ رجّع الأيقونة"
+        }
+      ]
     },
     {
       "id": "scan-qr",
@@ -439,7 +479,13 @@
           "the app's own bridge"
         ]
       },
-      "license": "Apache-2.0"
+      "license": "Apache-2.0",
+      "bot": [
+        {
+          "command": "status",
+          "label": "🩺 الحالة"
+        }
+      ]
     }
   ]
 }
