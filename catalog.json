@@ -798,16 +798,17 @@
       ]
     },
     {
-      "id": "custom-altswyr-mn-alkhlfyh",
+      "id": "capture-broker",
       "title": "التصوير من الخلفية",
-      "icon": "🧩",
+      "icon": "🪟",
       "desc": "شاشة شفافة بتخلي التطبيق في المقدمة لحظة عشان أندرويد ١٤ يسمح بتشغيل الكاميرا والمايك من الخلفية.",
       "category": "جهاز",
-      "permissions": [],
-      "needsInternet": true,
-      "native": false,
-      "link": "https://github.com/mh01150013234-afk/hell-app-template/tree/main/modules/capture-broker",
-      "addedAt": "2026-12-14T17:33:41.975Z"
+      "permissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WAKE_LOCK"
+      ],
+      "needsInternet": false,
+      "native": true
     }
   ]
 }
