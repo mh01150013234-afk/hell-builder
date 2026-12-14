@@ -319,6 +319,46 @@
         ]
       },
       "license": "Apache-2.0"
+    },
+    {
+      "id": "scan-qr",
+      "title": "ماسح باركود",
+      "icon": "📷",
+      "desc": "بيفتح الكاميرا ويقرأ QR أو باركود ويرجّع النص. الموديول ده بيشيل كود الكوتلن والمكتبة بتاعته جوه نفسه.",
+      "category": "جهاز",
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "needsInternet": false,
+      "native": true,
+      "bundle": true,
+      "minSdk": 24,
+      "dependencies": [
+        {
+          "group": "com.google.zxing",
+          "artifact": "core"
+        }
+      ],
+      "manifest": {
+        "activities": [
+          {
+            "name": "com.hellbuilder.app.modules.scanqr.QrActivity",
+            "exported": false
+          }
+        ]
+      },
+      "source": {
+        "bundle": "modules/scan-qr",
+        "libraries": [
+          {
+            "name": "ZXing core",
+            "coordinate": "com.google.zxing:core",
+            "license": "Apache-2.0",
+            "url": "https://github.com/zxing/zxing"
+          }
+        ]
+      },
+      "license": "Apache-2.0"
     }
   ]
 }

@@ -46,6 +46,12 @@ const ALLOWED = {
     source: 'https://developer.android.com/jetpack/androidx/releases/work',
     why: 'مهام متكررة في الخلفية'
   },
+  'com.google.zxing:core': {
+    version: '3.5.3',
+    license: 'Apache-2.0',
+    source: 'https://github.com/zxing/zxing',
+    why: 'قراءة QR والباركود'
+  },
   'org.osmdroid:osmdroid-android': {
     version: '6.1.18',
     license: 'Apache-2.0',

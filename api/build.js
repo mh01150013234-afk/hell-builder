@@ -51,6 +51,26 @@ module.exports = async function (req, res) {
     const { readCatalog } = require('./_gh');
     const { checkContract } = require('./_contract');
     catalog = await readCatalog();
+    // A bundled module carries its own metadata next to its code, in the
+    // template repo, so the catalog does not have to repeat it.
+    const withMeta = [];
+    for (const m of catalog.modules) {
+      const copy = Object.assign({}, m);
+      if (m.bundle) {
+        try {
+          const file = await gh('/repos/' + OWNER + '/' + TEMPLATE + '/contents/modules/' + m.id + '/meta.json?ref=main');
+          const meta = JSON.parse(Buffer.from(file.content || '', 'base64').toString('utf8'));
+          if (meta.permissions) copy.permissions = meta.permissions;
+          if (meta.dependencies) copy.dependencies = meta.dependencies;
+          if (meta.manifest) copy.manifest = meta.manifest;
+          if (meta.minSdk) copy.minSdk = meta.minSdk;
+          if (meta.capabilities) copy.capabilities = meta.capabilities;
+        } catch (e) {
+        }
+      }
+      withMeta.push(copy);
+    }
+    catalog = { modules: withMeta };
     resolved = checkContract(modules, catalog);
     if (resolved.problems.length) {
       res.status(400).json({ error: resolved.problems.join(' / '), contract: true });
