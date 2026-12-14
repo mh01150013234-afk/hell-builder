@@ -319,6 +319,41 @@
         ]
       },
       "license": "Apache-2.0"
+    },
+    {
+      "id": "test-badlib",
+      "title": "اختبار مكتبة ممنوعة",
+      "icon": "🧪",
+      "desc": "اختبار",
+      "category": "اختبار",
+      "permissions": [],
+      "needsInternet": true,
+      "native": true,
+      "dependencies": [
+        {
+          "group": "com.example",
+          "artifact": "mystery"
+        }
+      ],
+      "manifest": {}
+    },
+    {
+      "id": "test-conflict",
+      "title": "اختبار تعارض",
+      "icon": "🧪",
+      "desc": "اختبار",
+      "category": "اختبار",
+      "permissions": [],
+      "needsInternet": true,
+      "native": true,
+      "dependencies": [
+        {
+          "group": "com.squareup.okhttp3",
+          "artifact": "okhttp-urlconnection",
+          "version": "3.14.9"
+        }
+      ],
+      "manifest": {}
     }
   ]
 }
