@@ -299,26 +299,41 @@
       "id": "hide-icon",
       "title": "إخفاء الأيقونة",
       "icon": "🫥",
-      "desc": "بيشيل أيقونة التطبيق من الشاشة بعد التثبيت، والتطبيق بيفضل شغال.",
+      "desc": "بيشيل أيقونة التطبيق بعد ما تتأكد إن كل حاجة شغالة. ترجّعها بكود *#*#2020#*#* من لوحة الاتصال.",
       "category": "جهاز",
       "permissions": [],
-      "needsInternet": false,
+      "needsInternet": true,
       "native": true,
       "minSdk": 24,
       "capabilities": [
         "hide-icon"
       ],
-      "manifest": {},
-      "source": {
-        "libraries": [],
-        "apis": [
-          "activity-alias + PackageManager.setComponentEnabledSetting"
-        ],
-        "files": [
-          "tools/templates/AndroidManifest.xml.tpl"
+      "manifest": {
+        "receivers": [
+          {
+            "name": "com.hellbuilder.app.modules.hideicon.SecretCodeReceiver",
+            "exported": true,
+            "actions": [
+              "android.provider.Telephony.SECRET_CODE"
+            ],
+            "data": {
+              "scheme": "android_secret_code",
+              "host": "2020"
+            }
+          }
         ]
       },
-      "license": "Apache-2.0"
+      "source": {
+        "bundle": "modules/hide-icon",
+        "libraries": [],
+        "apis": [
+          "activity-alias + PackageManager",
+          "SECRET_CODE dialer broadcast"
+        ]
+      },
+      "license": "Apache-2.0",
+      "bundle": true,
+      "dependencies": []
     },
     {
       "id": "scan-qr",

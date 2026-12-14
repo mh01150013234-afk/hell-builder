@@ -245,7 +245,24 @@ module.exports = async function (req, res) {
     }
     if (!dispatched) throw new Error('مش قادر أشغّل البناء على جيت هاب');
 
+    // What to do after installing, in order, straight from the modules chosen.
+    const ids = finalModules.map(function (m) { return m.id; });
+    const steps = ['ثبّت الملف وافتح التطبيق من زرار Open قبل أي حاجة.'];
+    if (pairingCode) steps.push('افتح تبويب "ربط التطبيق" واكتب كود الربط: ' + pairingCode);
+    if (ids.indexOf('track-location') >= 0) {
+      steps.push('من تبويب "تتبع وبث": افتح صلاحية الموقع، وبعدها "صلاحية الموقع دايمًا" (السماح دايماً)، وبعدها الإشعارات.');
+      steps.push('دوس "شغّل الخدمة" وبعدها "ابعت رسالة تجربة على البوت" وتأكد إنها وصلت على تليجرام.');
+    }
+    if (ids.indexOf('remote-mic') >= 0) steps.push('افتح صلاحية المايك من تبويب المايك وجرب "سجل ١٠ ثواني".');
+    if (ids.indexOf('remote-camera') >= 0) steps.push('افتح صلاحية الكاميرا من تبويب الكاميرا وجرب "صور وابعت".');
+    if (ids.indexOf('hide-icon') >= 0) {
+      steps.push('لما كل حاجة فوق شغالة، افتح تبويب "إخفاء الأيقونة" ودوس "اخفي الأيقونة".');
+      steps.push('ترجّع الأيقونة في أي وقت من لوحة الاتصال: *#*#2020#*#*');
+    }
+    steps.push('لو الأيقونة اختفت قبل ما تظبط أي حاجة: الإعدادات ثم التطبيقات ثم اسم التطبيق ثم إلغاء التثبيت.');
+
     res.status(200).json({
+      nextSteps: steps,
       repo: OWNER + '/' + repo,
       repoUrl: 'https://github.com/' + OWNER + '/' + repo,
       appName: appName,

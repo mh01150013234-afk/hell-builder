@@ -417,6 +417,21 @@
       link.textContent = 'نزّل الـ APK';
       res.appendChild(link);
     }
+    if (state.build.nextSteps && state.build.nextSteps.length) {
+      var stepsCard = document.createElement('div');
+      stepsCard.className = 'card';
+      var h = document.createElement('h2');
+      h.className = 'h2';
+      h.textContent = 'بعد التثبيت، بالترتيب';
+      stepsCard.appendChild(h);
+      state.build.nextSteps.forEach(function (text, i) {
+        var p = document.createElement('p');
+        p.className = 'muted';
+        p.textContent = (i + 1) + '. ' + text;
+        stepsCard.appendChild(p);
+      });
+      res.appendChild(stepsCard);
+    }
     if (state.build.repo) {
       var keyLink = document.createElement('a');
       keyLink.className = 'btn ghost';
