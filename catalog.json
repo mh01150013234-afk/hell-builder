@@ -36,7 +36,9 @@
       "icon": "🔔",
       "desc": "إشعارات حقيقية على التليفون، فورية أو بعد وقت.",
       "category": "جهاز",
-      "permissions": ["android.permission.POST_NOTIFICATIONS"],
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS"
+      ],
       "needsInternet": false,
       "native": true
     },
@@ -69,6 +71,18 @@
       "permissions": [],
       "needsInternet": true,
       "native": true
+    },
+    {
+      "id": "custom-khraet",
+      "title": "خرائط",
+      "icon": "🧩",
+      "desc": "خريطة تفاعلية للعناوين",
+      "category": "جهاز",
+      "permissions": [],
+      "needsInternet": true,
+      "native": false,
+      "link": "https://github.com/osmdroid/osmdroid",
+      "addedAt": "2026-12-14T03:45:06.671Z"
     }
   ]
 }
