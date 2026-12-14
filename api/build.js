@@ -45,32 +45,22 @@ module.exports = async function (req, res) {
 
   // Module contract: checked here, before anything is built, so a conflict shows
   // up as a sentence instead of a Gradle failure five minutes later.
+  let catalog = { modules: [] };
+  let resolved = { problems: [], notes: [], deps: [], depsByModule: {}, components: [], permissions: [], capabilities: [] };
   try {
     const { readCatalog } = require('./_gh');
-    const catalog = await readCatalog();
-    const byId = {};
-    catalog.modules.forEach(function (m) { byId[m.id] = m; });
-    const problems = [];
-    modules.forEach(function (m) {
-      const meta = byId[m.id];
-      if (!meta) {
-        problems.push('موديول "' + m.id + '" مش موجود في الكتالوج');
-        return;
-      }
-      if (meta.minSdk && Number(meta.minSdk) > 24) {
-        problems.push('موديول "' + meta.title + '" بيحتاج أندرويد ' + meta.minSdk + ' وأعلى، والقاعدة بتاعتنا 24');
-      }
-      if (Array.isArray(meta.dependencies) && meta.dependencies.length) {
-        problems.push('موديول "' + meta.title + '" بيضيف مكتبات (' + meta.dependencies.join(', ') + ') وده مش مسموح في العقد');
-      }
-    });
-    if (problems.length) {
-      res.status(400).json({ error: problems.join(' / '), contract: true });
+    const { checkContract } = require('./_contract');
+    catalog = await readCatalog();
+    resolved = checkContract(modules, catalog);
+    if (resolved.problems.length) {
+      res.status(400).json({ error: resolved.problems.join(' / '), contract: true });
       return;
     }
   } catch (e) {
     res.status(500).json({ error: 'مش قادر أتحقق من عقد الموديولات: ' + e.message });
+    return;
   }
+
   let logo = null;
   if (typeof body.logo === 'string' && body.logo.indexOf('data:image') === 0 && body.logo.length < 900000) {
     logo = body.logo;
@@ -161,6 +151,19 @@ module.exports = async function (req, res) {
         finalModules = [{ id: 'setup', title: 'ربط التطبيق', icon: '🔌' }].concat(modules);
       }
     }
+    const byId = {};
+    (catalog.modules || []).forEach(function (m) { byId[m.id] = m; });
+    finalModules = finalModules.map(function (m) {
+      const meta = byId[m.id] || {};
+      const out = Object.assign({}, m);
+      if (meta.capabilities && meta.capabilities.length) out.capabilities = meta.capabilities;
+      if (meta.manifest) out.manifest = meta.manifest;
+      if (meta.permissions && meta.permissions.length) out.permissions = meta.permissions;
+      const own = resolved.depsByModule[m.id];
+      if (own && own.length) out.deps = own;
+      return out;
+    });
+
     const config = { appName: appName, accent: accent, logo: logo, modules: finalModules, settings: settings };
     const configBody = Buffer.from(JSON.stringify(config, null, 2)).toString('base64');
 
@@ -215,6 +218,8 @@ module.exports = async function (req, res) {
       appName: appName,
       pairingCode: pairingCode,
       signingFingerprint: signing ? signing.fingerprint : null,
+      dependencies: resolved.deps,
+      contractNotes: resolved.notes,
       channel: conn ? conn.channel : null,
       modules: finalModules.map(function (m) { return m.id; })
     });

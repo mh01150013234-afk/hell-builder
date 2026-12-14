@@ -142,16 +142,183 @@
       }
     },
     {
-      "id": "custom-amsk-hramy-ttba",
-      "title": "امسك حرامي تتبع",
-      "icon": "🧩",
-      "desc": "تبع العربية وابعت اللوكيشن على تليجرام، وشغّل المايك والكاميرا عن بعد.",
+      "id": "track-location",
+      "title": "تتبع وبث",
+      "icon": "📍",
+      "desc": "خدمة في الخلفية بتبعت اللوكيشن لبوت تليجرام وبتسمع أوامره: /loc و /photo و /mic 10 و /stop.",
+      "category": "جهاز",
+      "permissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED"
+      ],
+      "needsInternet": true,
+      "native": true,
+      "connection": "telegram",
+      "minSdk": 24,
+      "capabilities": [
+        "location",
+        "commands"
+      ],
+      "dependencies": [
+        {
+          "group": "com.squareup.okhttp3",
+          "artifact": "okhttp"
+        }
+      ],
+      "manifest": {
+        "services": [
+          {
+            "name": ".HellTrackService",
+            "exported": false,
+            "foregroundServiceType": "location"
+          }
+        ],
+        "receivers": [
+          {
+            "name": ".BootReceiver",
+            "exported": false,
+            "actions": [
+              "android.intent.action.BOOT_COMPLETED"
+            ]
+          }
+        ]
+      },
+      "source": {
+        "libraries": [
+          {
+            "name": "okhttp",
+            "coordinate": "com.squareup.okhttp3:okhttp",
+            "license": "Apache-2.0",
+            "url": "https://github.com/square/okhttp"
+          }
+        ],
+        "apis": [
+          "Android foreground service (location)",
+          "LocationManager",
+          "Telegram Bot API"
+        ],
+        "files": [
+          "app/src/main/java/com/hellbuilder/app/HellTrackService.kt",
+          "app/src/main/java/com/hellbuilder/app/Telegram.kt"
+        ]
+      },
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "remote-mic",
+      "title": "المايك عن بعد",
+      "icon": "🎙️",
+      "desc": "أمر /mic 10 على البوت بيسجل صوت ويبعته. بيعتمد على خدمة الخلفية بنوع microphone.",
+      "category": "جهاز",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE"
+      ],
+      "needsInternet": true,
+      "native": true,
+      "connection": "telegram",
+      "minSdk": 24,
+      "capabilities": [
+        "microphone"
+      ],
+      "manifest": {
+        "services": [
+          {
+            "name": ".HellTrackService",
+            "exported": false,
+            "foregroundServiceType": "microphone"
+          }
+        ]
+      },
+      "source": {
+        "libraries": [
+          {
+            "name": "okhttp",
+            "coordinate": "com.squareup.okhttp3:okhttp",
+            "license": "Apache-2.0",
+            "url": "https://github.com/square/okhttp"
+          }
+        ],
+        "apis": [
+          "MediaRecorder",
+          "Android foreground service (microphone)"
+        ],
+        "files": [
+          "app/src/main/java/com/hellbuilder/app/HellTrackService.kt",
+          "app/src/main/java/com/hellbuilder/app/NativeCapture.kt"
+        ]
+      },
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "remote-camera",
+      "title": "الكاميرا عن بعد",
+      "icon": "📷",
+      "desc": "أمر /photo على البوت بيصور صورة ويبعتها. بيستخدم Camera2 مباشرة من غير مكتبات خارجية.",
+      "category": "جهاز",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_CAMERA"
+      ],
+      "needsInternet": true,
+      "native": true,
+      "connection": "telegram",
+      "minSdk": 24,
+      "capabilities": [
+        "camera"
+      ],
+      "manifest": {
+        "services": [
+          {
+            "name": ".HellTrackService",
+            "exported": false,
+            "foregroundServiceType": "camera"
+          }
+        ]
+      },
+      "source": {
+        "libraries": [],
+        "apis": [
+          "Camera2 (ImageReader + still capture)",
+          "Android foreground service (camera)"
+        ],
+        "files": [
+          "app/src/main/java/com/hellbuilder/app/CameraStill.kt"
+        ]
+      },
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "hide-icon",
+      "title": "إخفاء الأيقونة",
+      "icon": "🫥",
+      "desc": "بيشيل أيقونة التطبيق من الشاشة بعد التثبيت، والتطبيق بيفضل شغال.",
       "category": "جهاز",
       "permissions": [],
-      "needsInternet": true,
-      "native": false,
-      "link": "https://github.com/topics/anti-theft",
-      "addedAt": "2026-12-14T05:17:35.135Z"
+      "needsInternet": false,
+      "native": true,
+      "minSdk": 24,
+      "capabilities": [
+        "hide-icon"
+      ],
+      "manifest": {},
+      "source": {
+        "libraries": [],
+        "apis": [
+          "activity-alias + PackageManager.setComponentEnabledSetting"
+        ],
+        "files": [
+          "tools/templates/AndroidManifest.xml.tpl"
+        ]
+      },
+      "license": "Apache-2.0"
     }
   ]
 }
