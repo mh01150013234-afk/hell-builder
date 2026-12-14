@@ -83,6 +83,22 @@
       "native": false,
       "link": "https://github.com/osmdroid/osmdroid",
       "addedAt": "2026-12-14T03:45:06.671Z"
+    },
+    {
+      "id": "flashlight",
+      "title": "كشاف (فلاش)",
+      "icon": "🔦",
+      "desc": "تشغيل وإطفاء فلاش الموبايل ووميض SOS — مستخرج من مشروع مفتوح المصدر.",
+      "category": "جهاز",
+      "permissions": [],
+      "needsInternet": false,
+      "native": true,
+      "source": {
+        "repo": "cyb3rko/flashdim",
+        "license": "Apache-2.0",
+        "feature": "torch + SOS strobe",
+        "importedAt": "2026-12-14T04:05:00Z"
+      }
     }
   ]
 }
