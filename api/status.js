@@ -1,4 +1,44 @@
 const { gh, OWNER } = require('./_gh');
+const { loadKey } = require('./_signing');
+
+
+function explainFailure(repo, run) {
+  return (async function () {
+    let log = '';
+    try {
+      const jobs = await gh('/repos/' + repo + '/actions/runs/' + run.id + '/jobs');
+      const job = (jobs.jobs || []).find(function (j) { return j.conclusion === 'failure'; }) || (jobs.jobs || [])[0];
+      if (job) {
+        const logs = await fetch(job.logs_url, {
+          headers: {
+            Authorization: 'Bearer ' + process.env.GITHUB_TOKEN,
+            Accept: 'application/vnd.github+json',
+            'User-Agent': 'hell-builder'
+          }
+        });
+        if (logs.ok) log = await logs.text();
+      }
+    } catch (e) {
+      log = '';
+    }
+    if (/Received status code 429|Too Many Requests/.test(log)) {
+      return 'سيرفرات مكتبات أندرويد كانت مزنوقة وقت البناء (429). جرّب تبني تاني بعد شوية — الكود سليم.';
+    }
+    if (/مفتاح التوقيع مش موجود/.test(log)) {
+      return 'مفتاح توقيع التطبيق مش موجود، والبناء اتوقف بدل ما يطلع نسخة مش قابلة للتحديث.';
+    }
+    if (/SDK location not found|ANDROID_HOME/.test(log)) {
+      return 'بيئة البناء على السيرفر مش لاقية أدوات أندرويد. جرّب تاني، ولو اتكرر ده عيب عندي مش عندك.';
+    }
+    if (/^e: |error: |Compilation error|Unresolved reference/m.test(log)) {
+      return 'فيه خطأ في الكود وقت الترجمة. اللوج فيه التفاصيل، والبناء مطلعش APK.';
+    }
+    if (/OutOfMemoryError|Java heap space/.test(log)) {
+      return 'البناء استهلك ذاكرة أكتر من المتاح على السيرفر. جرّب تبني تاني.';
+    }
+    return 'البناء فشل. اللوج على جيت هاب فيه التفاصيل.';
+  })();
+}
 
 module.exports = async function (req, res) {
   const repo = String(req.query.repo || '');
@@ -22,6 +62,10 @@ module.exports = async function (req, res) {
       startedAt: run.run_started_at,
       conclusion: run.conclusion
     };
+    try {
+      const key = await loadKey(repo.split('/')[1]);
+      if (key) out.signingFingerprint = key.fingerprint;
+    } catch (e) {}
     if (state === 'success') {
       try {
         const rel = await gh('/repos/' + repo + '/releases/latest');
@@ -37,7 +81,7 @@ module.exports = async function (req, res) {
         out.message = 'البناء نجح بس مش لاقي الريلز';
       }
     } else if (state === 'failed') {
-      out.message = 'البناء فشل — شوف اللوج';
+      out.message = await explainFailure(repo, run);
     }
     res.setHeader('Cache-Control', 'no-store');
     res.status(200).json(out);

@@ -417,6 +417,16 @@
       link.textContent = 'نزّل الـ APK';
       res.appendChild(link);
     }
+    if (state.build.repo) {
+      var keyLink = document.createElement('a');
+      keyLink.className = 'btn ghost';
+      keyLink.style.display = 'block';
+      keyLink.style.textAlign = 'center';
+      keyLink.style.textDecoration = 'none';
+      keyLink.href = '/api/keys-backup?app=' + encodeURIComponent(state.build.repo.split('/')[1] || '');
+      keyLink.textContent = 'نزّل نسخة مفتاح التوقيع (محمية بكلمة سر)';
+      res.appendChild(keyLink);
+    }
     var repo = document.createElement('a');
     repo.className = 'btn ghost';
     repo.style.display = 'block';

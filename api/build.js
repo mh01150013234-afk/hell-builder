@@ -1,4 +1,5 @@
 const { gh, sleep, putFile, OWNER, TEMPLATE, CATALOG_REPO } = require('./_gh');
+const { ensureKey } = require('./_signing');
 
 function slugify(name) {
   const map = {
@@ -40,6 +41,35 @@ module.exports = async function (req, res) {
   if (!modules.length) {
     res.status(400).json({ error: 'اختار موديول واحد على الأقل' });
     return;
+  }
+
+  // Module contract: checked here, before anything is built, so a conflict shows
+  // up as a sentence instead of a Gradle failure five minutes later.
+  try {
+    const { readCatalog } = require('./_gh');
+    const catalog = await readCatalog();
+    const byId = {};
+    catalog.modules.forEach(function (m) { byId[m.id] = m; });
+    const problems = [];
+    modules.forEach(function (m) {
+      const meta = byId[m.id];
+      if (!meta) {
+        problems.push('موديول "' + m.id + '" مش موجود في الكتالوج');
+        return;
+      }
+      if (meta.minSdk && Number(meta.minSdk) > 24) {
+        problems.push('موديول "' + meta.title + '" بيحتاج أندرويد ' + meta.minSdk + ' وأعلى، والقاعدة بتاعتنا 24');
+      }
+      if (Array.isArray(meta.dependencies) && meta.dependencies.length) {
+        problems.push('موديول "' + meta.title + '" بيضيف مكتبات (' + meta.dependencies.join(', ') + ') وده مش مسموح في العقد');
+      }
+    });
+    if (problems.length) {
+      res.status(400).json({ error: problems.join(' / '), contract: true });
+      return;
+    }
+  } catch (e) {
+    res.status(500).json({ error: 'مش قادر أتحقق من عقد الموديولات: ' + e.message });
   }
   let logo = null;
   if (typeof body.logo === 'string' && body.logo.indexOf('data:image') === 0 && body.logo.length < 900000) {
@@ -156,6 +186,14 @@ module.exports = async function (req, res) {
     }
     if (!configOk) throw new Error('مش قادر أثبت إعدادات التطبيق في الريبو');
 
+    // One signing key per app, created once, pushed in as repo secrets.
+    let signing = null;
+    try {
+      signing = await ensureKey(repo, appName);
+    } catch (e) {
+      throw new Error('مش قادر أجهّز مفتاح التوقيع: ' + e.message);
+    }
+
     let dispatched = false;
     for (let i = 0; i < 8; i += 1) {
       try {
@@ -176,6 +214,7 @@ module.exports = async function (req, res) {
       repoUrl: 'https://github.com/' + OWNER + '/' + repo,
       appName: appName,
       pairingCode: pairingCode,
+      signingFingerprint: signing ? signing.fingerprint : null,
       channel: conn ? conn.channel : null,
       modules: finalModules.map(function (m) { return m.id; })
     });

@@ -2,5 +2,9 @@
   "name": "hell-builder",
   "private": true,
   "version": "1.0.0",
-  "description": "Hell Builder - pick modules, build an Android APK"
+  "description": "Hell Builder - pick modules, build an Android APK",
+  "dependencies": {
+    "node-forge": "^1.4.5",
+    "tweetsodium": "^0.0.4"
+  }
 }
