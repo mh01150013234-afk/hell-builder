@@ -55,8 +55,10 @@
       <div class="card">
         <div id="connChannels" class="swatches" style="gap:8px"></div>
         <div id="connTelegram" class="hidden">
+          <p class="muted">مفيش بوت؟ افتح تليجرام وكلّم @BotFather، ابعت /newbot، خد التوكن اللي هيجيبهولك وحطه هنا. بعد كده ابعت للبوت بتاعك رسالة /start عشان الأداة تعرف شاتك، وبعدها دوس "تحقق من البوت".</p>
           <label class="lbl">توكن بوت تليجرام</label>
           <input id="tgToken" type="password" placeholder="123456789:AA..." autocomplete="off" />
+      <button id="verifyBotBtn" class="btn ghost" onclick="verifyBot(this)">تحقق من البوت</button>
           <label class="lbl">chat id (اختياري)</label>
           <input id="tgChat" type="text" placeholder="123456789" />
           <label class="lbl">اسم البوت (اختياري)</label>

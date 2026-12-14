@@ -337,6 +337,41 @@
     $('vpsKeyWrap').classList.toggle('hidden', $('vpsAuth').value !== 'key');
   }
 
+  // Check the token with Telegram and read his chat id from the bot's own
+  // updates, so he never has to find a numeric id and a dead token is caught
+  // here instead of inside the built app.
+  function verifyBot(btn) {
+    var token = ($('tgToken').value || '').trim();
+    if (!token) { alert('اكتب توكن البوت الأول'); return; }
+    btn.disabled = true;
+    btn.textContent = 'بيتحقق...';
+    api('/api/telegram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token, chatId: ($('tgChat').value || '').trim() })
+    }).then(function (data) {
+      btn.disabled = false;
+      btn.textContent = 'تحقق من البوت';
+      if (!data.ok) {
+        alert(data.error || 'التوكن مش مظبوط');
+        return;
+      }
+      $('tgChat').value = data.chatId;
+      $('tgName').value = data.bot.username || '';
+      state.connSecrets = Object.assign({}, state.connSecrets || {}, {
+        chatId: data.chatId, botUsername: data.bot.username || ''
+      });
+      persist();
+      alert('البوت تمام: @' + data.bot.username + '\nهيتبعت عليه الرسايل على الشات ' + data.chatId);
+    }).catch(function (e) {
+      btn.disabled = false;
+      btn.textContent = 'تحقق من البوت';
+      alert('مش قادر أتحقق: ' + e.message);
+    });
+  }
+
+  window.verifyBot = verifyBot;
+
   function collectConnection() {
     if (state.channel === 'none') return null;
     if (state.channel === 'telegram') {

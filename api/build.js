@@ -91,6 +91,18 @@ module.exports = async function (req, res) {
   let pairingCode = null;
   const conn = body.connection;
   if (conn && conn.channel) {
+    if (conn.channel === 'telegram') {
+      const { checkTelegram } = require('./_tg');
+      const check = await checkTelegram(conn.data || {});
+      if (!check.ok) {
+        res.status(400).json({ error: check.error, connection: true });
+        return;
+      }
+      conn.data = Object.assign({}, conn.data, {
+        chatId: check.chatId,
+        botUsername: check.bot.username
+      });
+    }
     const data = conn.data || {};
     const cleaned = {};
     if (conn.channel === 'telegram') {

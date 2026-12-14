@@ -153,6 +153,15 @@ module.exports = async function (req, res) {
     const conn = body.connection;
     let pairingCode = null;
     if (conn && conn.channel) {
+      if (conn.channel === 'telegram') {
+        const { checkTelegram } = require('./_tg');
+        const check = await checkTelegram(conn.data || {});
+        if (!check.ok) {
+          res.status(400).json({ error: check.error, connection: true });
+          return;
+        }
+        conn.data = Object.assign({}, conn.data, { chatId: check.chatId, botUsername: check.bot.username });
+      }
       const { CATALOG_REPO } = require('./_gh');
       const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = '';
