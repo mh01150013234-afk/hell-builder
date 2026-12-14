@@ -17,6 +17,7 @@ const SHELL = [
   'gradle.properties',
   'app/build.gradle.kts',
   'app/src/main/res/xml/file_paths.xml',
+  'app/src/main/java/com/hellbuilder/app/App.kt',
   'app/src/main/java/com/hellbuilder/app/MainActivity.kt',
   'app/src/main/java/com/hellbuilder/app/Telegram.kt',
   'app/src/main/java/com/hellbuilder/app/BotCommands.kt',
