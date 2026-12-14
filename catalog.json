@@ -207,7 +207,8 @@
           "app/src/main/java/com/hellbuilder/app/Telegram.kt"
         ]
       },
-      "license": "Apache-2.0"
+      "license": "Apache-2.0",
+      "bundle": true
     },
     {
       "id": "remote-mic",
@@ -254,7 +255,8 @@
           "app/src/main/java/com/hellbuilder/app/NativeCapture.kt"
         ]
       },
-      "license": "Apache-2.0"
+      "license": "Apache-2.0",
+      "bundle": true
     },
     {
       "id": "remote-camera",
@@ -293,7 +295,8 @@
           "app/src/main/java/com/hellbuilder/app/CameraStill.kt"
         ]
       },
-      "license": "Apache-2.0"
+      "license": "Apache-2.0",
+      "bundle": true
     },
     {
       "id": "hide-icon",
