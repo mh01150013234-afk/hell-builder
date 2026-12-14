@@ -540,6 +540,11 @@
           "command": "sms",
           "label": "📩 آخر الرسايل"
         }
+      ],
+      "requiresVerifiedInstall": true,
+      "blockedPermissions": [
+        "android.permission.RECEIVE_SMS",
+        "android.permission.READ_SMS"
       ]
     },
     {
@@ -651,6 +656,10 @@
           "command": "notif",
           "label": "🔔 الإشعارات"
         }
+      ],
+      "requiresVerifiedInstall": true,
+      "blockedPermissions": [
+        "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
       ]
     }
   ]

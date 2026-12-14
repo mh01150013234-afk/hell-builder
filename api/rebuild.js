@@ -80,6 +80,7 @@ module.exports = async function (req, res) {
       withMeta.push(copy);
     }
     catalog = { modules: withMeta };
+    catalog.acknowledgeSensitiveInstall = body.acknowledgeSensitiveInstall === true;
     resolved = checkContract(modules, catalog);
     if (resolved.problems.length) {
       res.status(400).json({ error: resolved.problems.join(' / '), contract: true });

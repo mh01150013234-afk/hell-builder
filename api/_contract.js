@@ -38,6 +38,17 @@ function checkContract(selected, catalog) {
     seen.add(meta.id);
     const title = meta.title || meta.id;
 
+    // Google Play Protect blocks installs from internet-sideloading sources when
+    // the APK declares RECEIVE_SMS, READ_SMS, a notification listener or an
+    // accessibility service, with no "install anyway". A build carrying one of
+    // those modules will be refused by the phone, so it cannot ship silently.
+    // See https://developers.google.com/android/play-protect/warning-dev-guidance
+    if (meta.requiresVerifiedInstall && !(catalog.acknowledgeSensitiveInstall === true)) {
+      problems.push('موديول "' + title + '" بيعلن صلاحية حساسة (' + (meta.blockedPermissions || []).join(', ') +
+        '). جوجل بتمنع تثبيت أي APK من مصدر تحميل مباشر فيه الصلاحيات دي، من غير خيار "تثبيت على أي حال". ' +
+        'لو عايز تعمل البناء برضه، لازم تأكيد صريح acknowledgeSensitiveInstall');
+    }
+
     if (meta.minSdk && Number(meta.minSdk) > BASE_MIN_SDK) {
       problems.push('موديول "' + title + '" بيحتاج أندرويد ' + meta.minSdk + ' وأعلى، والقاعدة بتاعتنا ' + BASE_MIN_SDK);
     }
