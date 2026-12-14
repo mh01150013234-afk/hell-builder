@@ -48,6 +48,46 @@
       </div>
     </section>
 
+
+    <section id="tab-conn" class="tabpane hidden">
+      <h1 class="h1">الاتصال</h1>
+      <p class="muted">اختار التطبيق بيتكلم مع العالم إزاي. الموديولات اللي محتاجة اتصال هتستخدم القناة دي، والتوكن مش بيتكتب في الريبو ولا جوه التطبيق.</p>
+      <div class="card">
+        <div id="connChannels" class="swatches" style="gap:8px"></div>
+        <div id="connTelegram" class="hidden">
+          <label class="lbl">توكن بوت تليجرام</label>
+          <input id="tgToken" type="password" placeholder="123456789:AA..." autocomplete="off" />
+          <label class="lbl">chat id (اختياري)</label>
+          <input id="tgChat" type="text" placeholder="123456789" />
+          <label class="lbl">اسم البوت (اختياري)</label>
+          <input id="tgName" type="text" placeholder="@MyBot" />
+        </div>
+        <div id="connVps" class="hidden">
+          <label class="lbl">عنوان السيرفر (IP أو دومين)</label>
+          <input id="vpsHost" type="text" placeholder="1.2.3.4" />
+          <div class="row">
+            <div><label class="lbl">البورت</label><input id="vpsPort" type="text" value="22" /></div>
+            <div><label class="lbl">المستخدم</label><input id="vpsUser" type="text" value="root" /></div>
+          </div>
+          <label class="lbl">نظام التشغيل</label>
+          <select id="vpsOs"><option>Ubuntu</option><option>Debian</option><option>CentOS</option><option>AlmaLinux</option><option>Windows Server</option><option>أخرى</option></select>
+          <label class="lbl">طريقة الدخول</label>
+          <select id="vpsAuth"><option value="password">باسورد</option><option value="key">مفتاح SSH</option></select>
+          <div id="vpsPassWrap"><label class="lbl">الباسورد</label><input id="vpsPass" type="password" autocomplete="off" /></div>
+          <div id="vpsKeyWrap" class="hidden"><label class="lbl">مفتاح SSH</label><textarea id="vpsKey" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"></textarea></div>
+        </div>
+        <p class="muted" id="connNote"></p>
+      </div>
+      <div class="card">
+        <div class="title">الموديولات المختارة اللي محتاجة اتصال</div>
+        <div id="connNeeds" class="muted"></div>
+      </div>
+      <div class="card">
+        <div class="title">الأمان</div>
+        <div class="muted">التوكن بيتخزن في ريبو الهيل بيلدر الخاص بس. التطبيق بياخده مرة واحدة بكود ربط (٨ حروف) بتكتبه في شاشة "ربط التطبيق" جوه التطبيق، وبعد كده بيتحفظ على التليفون. الريبو العام والتطبيق نفسه مش فيهم أي توكن.</div>
+      </div>
+    </section>
+
     <section id="tab-build" class="tabpane hidden">
       <h1 class="h1">ابني التطبيق</h1>
       <div id="buildSummary" class="card"></div>
@@ -99,6 +139,7 @@
   <nav id="tabbar">
     <button class="tab active" data-tab="catalog"><span>🧩</span>الكتالوج</button>
     <button class="tab" data-tab="customize"><span>🎨</span>تخصيص</button>
+    <button class="tab" data-tab="conn"><span>🔌</span>اتصال</button>
     <button class="tab" data-tab="build"><span>⚙️</span>بناء</button>
     <button class="tab" data-tab="import"><span>📥</span>استيراد</button>
     <button class="tab" data-tab="add"><span>➕</span>موديول</button>

@@ -14,11 +14,12 @@
       "id": "chat",
       "title": "شات",
       "icon": "💬",
-      "desc": "شات جاهز، بيبعت الرسايل لبوت تليجرام بتاعك.",
+      "desc": "شات جاهز، بيبعت الرسايل لبوت تليجرام بتاعك (بياخد التوكن من خطوة الاتصال).",
       "category": "تواصل",
       "permissions": [],
       "needsInternet": true,
-      "native": true
+      "native": true,
+      "connection": "telegram"
     },
     {
       "id": "gallery",

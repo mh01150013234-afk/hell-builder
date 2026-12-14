@@ -52,8 +52,25 @@ async function writeCatalog(modules, sha, message) {
   });
 }
 
+async function putFile(repo, path, content, message) {
+  let sha = null;
+  try {
+    const existing = await gh('/repos/' + repo + '/contents/' + path + '?ref=main');
+    sha = existing.sha;
+  } catch (e) {
+    sha = null;
+  }
+  const body = {
+    message: message || ('Update ' + path),
+    content: Buffer.from(content, 'utf8').toString('base64'),
+    branch: 'main'
+  };
+  if (sha) body.sha = sha;
+  return gh('/repos/' + repo + '/contents/' + path, { method: 'PUT', body: JSON.stringify(body) });
+}
+
 function sleep(ms) {
   return new Promise(function (r) { setTimeout(r, ms); });
 }
 
-module.exports = { gh, readCatalog, writeCatalog, sleep, OWNER, TEMPLATE, CATALOG_REPO, CATALOG_PATH };
+module.exports = { gh, readCatalog, writeCatalog, putFile, sleep, OWNER, TEMPLATE, CATALOG_REPO, CATALOG_PATH };

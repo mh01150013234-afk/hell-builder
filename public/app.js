@@ -9,6 +9,8 @@
     accent: '#7C4DFF',
     logo: null,
     build: null,
+    channel: 'none',
+    connSecrets: {},
     tab: 'catalog'
   };
   var pollTimer = null;
@@ -22,7 +24,7 @@
       var raw = localStorage.getItem(LS);
       if (!raw) return;
       var saved = JSON.parse(raw);
-      ['selected', 'order', 'appName', 'accent', 'logo', 'build'].forEach(function (k) {
+      ['selected', 'order', 'appName', 'accent', 'logo', 'build', 'channel', 'connSecrets'].forEach(function (k) {
         if (saved[k] !== undefined && saved[k] !== null) state[k] = saved[k];
       });
     } catch (e) {}
@@ -36,7 +38,9 @@
         appName: state.appName,
         accent: state.accent,
         logo: state.logo,
-        build: state.build
+        build: state.build,
+        channel: state.channel,
+        connSecrets: { chatId: (state.connSecrets || {}).chatId || '', botUsername: (state.connSecrets || {}).botUsername || '', host: (state.connSecrets || {}).host || '', port: (state.connSecrets || {}).port || '', user: (state.connSecrets || {}).user || '', os: (state.connSecrets || {}).os || '', authType: (state.connSecrets || {}).authType || 'password' }
       }));
     } catch (e) {}
   }
@@ -169,12 +173,13 @@
 
   function setTab(tab) {
     state.tab = tab;
-    ['catalog', 'customize', 'build', 'add', 'import'].forEach(function (t) {
+    ['catalog', 'customize', 'conn', 'build', 'add', 'import'].forEach(function (t) {
       $('tab-' + t).classList.toggle('hidden', t !== tab);
     });
     Array.prototype.forEach.call(document.querySelectorAll('#tabbar .tab'), function (b) {
       b.classList.toggle('active', b.getAttribute('data-tab') === tab);
     });
+    if (tab === 'conn') { renderConn(); }
     if (tab === 'build') { renderSummary(); renderBuild(); }
     if (tab === 'customize') { renderOrder(); renderCustomize(); }
     window.scrollTo(0, 0);
@@ -232,6 +237,83 @@
     reader.readAsDataURL(file);
   }
 
+
+  function connNeeding() {
+    return orderedSelected().filter(function (m) { return m.needsInternet || m.connection; });
+  }
+
+  function renderConn() {
+    var box = $('connChannels');
+    box.innerHTML = '';
+    var options = [
+      { id: 'none', label: 'من غير اتصال' },
+      { id: 'telegram', label: 'بوت تليجرام' },
+      { id: 'vps', label: 'سيرفر VPS' }
+    ];
+    options.forEach(function (o) {
+      var b = document.createElement('button');
+      b.className = 'btn small' + (state.channel === o.id ? '' : ' ghost');
+      b.textContent = o.label;
+      b.onclick = function () { state.channel = o.id; persist(); renderConn(); };
+      box.appendChild(b);
+    });
+    $('connTelegram').classList.toggle('hidden', state.channel !== 'telegram');
+    $('connVps').classList.toggle('hidden', state.channel !== 'vps');
+    var needs = connNeeding();
+    var note = $('connNote');
+    if (state.channel === 'none') {
+      note.textContent = needs.length
+        ? 'في ' + needs.length + ' موديول مختار بيحتاج اتصال وهيفضل يطلب بياناته جوه التطبيق بنفسه.'
+        : 'مفيش موديول مختار محتاج اتصال.';
+    } else {
+      note.textContent = needs.length
+        ? needs.length + ' موديول هيستخدم ' + (state.channel === 'telegram' ? 'بوت تليجرام' : 'السيرفر') + ': ' + needs.map(function (m) { return m.title; }).join('، ')
+        : 'الموديولات المختارة مش محتاجة اتصال، بس القناة هتتحفظ للتطبيق.';
+    }
+    var needBox = $('connNeeds');
+    needBox.innerHTML = needs.length
+      ? needs.map(function (m) {
+          return '<div style="margin:4px 0">' + (m.icon || '') + ' ' + m.title + ' — ' +
+            (state.channel === 'none' ? 'مش متظبط (هيسأل جوه التطبيق)' : (state.channel === 'telegram' ? 'بوت تليجرام' : 'VPS')) + '</div>';
+        }).join('')
+      : '<div>مفيش</div>';
+
+    var sec = state.connSecrets || {};
+    $('tgChat').value = sec.chatId || '';
+    $('tgName').value = sec.botUsername || '';
+    $('vpsHost').value = sec.host || '';
+    $('vpsPort').value = sec.port || '22';
+    $('vpsUser').value = sec.user || 'root';
+    if (sec.os) $('vpsOs').value = sec.os;
+    $('vpsAuth').value = sec.authType || 'password';
+    $('vpsPassWrap').classList.toggle('hidden', $('vpsAuth').value !== 'password');
+    $('vpsKeyWrap').classList.toggle('hidden', $('vpsAuth').value !== 'key');
+  }
+
+  function collectConnection() {
+    if (state.channel === 'none') return null;
+    if (state.channel === 'telegram') {
+      var token = ($('tgToken').value || '').trim();
+      if (!token) { alert('اكتب توكن البوت'); return undefined; }
+      return { channel: 'telegram', data: { token: token, chatId: ($('tgChat').value || '').trim(), botUsername: ($('tgName').value || '').trim() } };
+    }
+    var host = ($('vpsHost').value || '').trim();
+    if (!host) { alert('اكتب عنوان السيرفر'); return undefined; }
+    var authType = $('vpsAuth').value;
+    return {
+      channel: 'vps',
+      data: {
+        host: host,
+        port: ($('vpsPort').value || '22').trim(),
+        user: ($('vpsUser').value || 'root').trim(),
+        os: $('vpsOs').value,
+        authType: authType,
+        password: authType === 'password' ? ($('vpsPass').value || '') : '',
+        sshKey: authType === 'key' ? ($('vpsKey').value || '') : ''
+      }
+    };
+  }
+
   function renderBuild() {
     var res = $('buildResult');
     var prog = $('buildProgress');
@@ -241,7 +323,9 @@
     prog.innerHTML = '';
     if (!state.build) return;
     res.classList.remove('hidden');
-    res.innerHTML = '<div class="card"><div class="title">آخر بناء</div><div class="muted">' + (state.build.appName || '') + '</div></div>';
+    res.innerHTML = '<div class="card"><div class="title">آخر بناء</div><div class="muted">' + (state.build.appName || '') + '</div>' +
+      (state.build.pairingCode ? '<div class="muted" style="margin-top:8px">كود الربط: <strong style="font-size:18px;letter-spacing:2px">' + state.build.pairingCode + '</strong><br>اكتبه في شاشة "ربط التطبيق" جوه التطبيق بعد ما تنزله. الكود مش متخزن في الريبو.</div>' : '') +
+      '</div>';
     var link = document.createElement('a');
     if (state.build.apkUrl) {
       link.className = 'linkbox';
@@ -289,7 +373,10 @@
     var btn = $('buildBtn');
     btn.disabled = true;
     btn.textContent = 'جاري التحضير...';
+    var connection = collectConnection();
+    if (connection === undefined) { btn.disabled = false; btn.textContent = 'ابني APK'; return; }
     var payload = {
+      connection: connection,
       appName: state.appName.trim(),
       accent: state.accent,
       logo: state.logo,
@@ -304,6 +391,8 @@
         repo: data.repo,
         repoUrl: data.repoUrl,
         appName: payload.appName,
+        pairingCode: data.pairingCode || null,
+        channel: data.channel || null,
         state: 'running',
         step: 'run',
         progress: 25
@@ -606,6 +695,17 @@
     $('buildBtn').onclick = startBuild;
     $('addBtn').onclick = addModule;
     $('importBtn').onclick = runImport;
+    ['tgChat', 'tgName', 'vpsHost', 'vpsPort', 'vpsUser'].forEach(function (id) {
+      var elx = $(id);
+      if (elx) elx.oninput = function () {
+        state.connSecrets = state.connSecrets || {};
+        var key = { tgChat: 'chatId', tgName: 'botUsername', vpsHost: 'host', vpsPort: 'port', vpsUser: 'user' }[id];
+        state.connSecrets[key] = elx.value;
+        persist();
+      };
+    });
+    if ($('vpsOs')) $('vpsOs').onchange = function () { state.connSecrets = state.connSecrets || {}; state.connSecrets.os = $('vpsOs').value; persist(); };
+    if ($('vpsAuth')) $('vpsAuth').onchange = function () { state.connSecrets = state.connSecrets || {}; state.connSecrets.authType = $('vpsAuth').value; persist(); renderConn(); };
 
     setTab(state.tab || 'catalog');
     loadCatalog();

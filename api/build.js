@@ -1,4 +1,4 @@
-const { gh, sleep, OWNER, TEMPLATE } = require('./_gh');
+const { gh, sleep, putFile, OWNER, TEMPLATE, CATALOG_REPO } = require('./_gh');
 
 function slugify(name) {
   const map = {
@@ -46,6 +46,49 @@ module.exports = async function (req, res) {
     logo = body.logo;
   }
 
+  // Connection step: the secret is stored in the private builder repo and the app
+  // fetches it once with a pairing code. It never goes into the public app repo.
+  let pairingCode = null;
+  const conn = body.connection;
+  if (conn && conn.channel) {
+    const data = conn.data || {};
+    const cleaned = {};
+    if (conn.channel === 'telegram') {
+      cleaned.token = String(data.token || '').trim().slice(0, 200);
+      cleaned.chatId = String(data.chatId || '').trim().slice(0, 60);
+      cleaned.botUsername = String(data.botUsername || '').trim().slice(0, 60);
+      if (!cleaned.token) {
+        res.status(400).json({ error: 'توكن البوت مطلوب للاتصال بتليجرام' });
+        return;
+      }
+    } else if (conn.channel === 'vps') {
+      cleaned.host = String(data.host || '').trim().slice(0, 120);
+      cleaned.port = String(data.port || '22').trim().slice(0, 6);
+      cleaned.user = String(data.user || 'root').trim().slice(0, 60);
+      cleaned.os = String(data.os || '').trim().slice(0, 40);
+      cleaned.authType = data.authType === 'key' ? 'key' : 'password';
+      if (cleaned.authType === 'key') cleaned.sshKey = String(data.sshKey || '').slice(0, 8000);
+      else cleaned.password = String(data.password || '').slice(0, 300);
+      if (!cleaned.host) {
+        res.status(400).json({ error: 'عنوان السيرفر مطلوب' });
+        return;
+      }
+    } else {
+      res.status(400).json({ error: 'قناة الاتصال غير معروفة' });
+      return;
+    }
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 8; i += 1) code += alphabet[Math.floor(Math.random() * alphabet.length)];
+    pairingCode = code;
+    await putFile(
+      OWNER + '/' + CATALOG_REPO,
+      'connections/' + code + '.json',
+      JSON.stringify({ channel: conn.channel, data: cleaned, appName: appName, createdAt: new Date().toISOString() }, null, 2) + '\n',
+      'Connection for ' + appName
+    );
+  }
+
   const rand = Math.random().toString(36).slice(2, 6);
   const repo = ('hell-app-' + slugify(appName) + '-' + rand).slice(0, 60);
 
@@ -77,7 +120,18 @@ module.exports = async function (req, res) {
     if (!seeded) throw new Error('الريبو الجديد مش جاهز، جرّب تاني');
     await sleep(1200);
 
-    const config = { appName: appName, accent: accent, logo: logo, modules: modules, settings: body.settings || {} };
+    let finalModules = modules;
+    const settings = Object.assign({}, body.settings || {});
+    if (pairingCode) {
+      const host = req.headers['x-forwarded-host'] || req.headers.host || 'hell-builder.vercel.app';
+      const proto = req.headers['x-forwarded-proto'] || 'https';
+      settings.provisioning = { url: proto + '://' + host + '/api/provision', channel: conn.channel };
+      const hasSetup = modules.some(function (m) { return m.id === 'setup'; });
+      if (!hasSetup) {
+        finalModules = [{ id: 'setup', title: 'ربط التطبيق', icon: '🔌' }].concat(modules);
+      }
+    }
+    const config = { appName: appName, accent: accent, logo: logo, modules: finalModules, settings: settings };
     const configBody = Buffer.from(JSON.stringify(config, null, 2)).toString('base64');
 
     let configOk = false;
@@ -120,7 +174,10 @@ module.exports = async function (req, res) {
     res.status(200).json({
       repo: OWNER + '/' + repo,
       repoUrl: 'https://github.com/' + OWNER + '/' + repo,
-      appName: appName
+      appName: appName,
+      pairingCode: pairingCode,
+      channel: conn ? conn.channel : null,
+      modules: finalModules.map(function (m) { return m.id; })
     });
   } catch (e) {
     res.status(500).json({ error: e.message });
