@@ -61,27 +61,46 @@ module.exports = async function (req, res) {
       })
     });
 
-    let ready = false;
-    for (let i = 0; i < 24; i += 1) {
+    // The template copy lands asynchronously: wait for the initial commit before
+    // writing the config, otherwise it overwrites ours.
+    let seeded = false;
+    for (let i = 0; i < 30; i += 1) {
       try {
-        await gh('/repos/' + OWNER + '/' + repo);
-        ready = true;
-        break;
-      } catch (e) {
-        await sleep(1200);
-      }
+        const commits = await gh('/repos/' + OWNER + '/' + repo + '/commits?per_page=1');
+        if (Array.isArray(commits) && commits.length) {
+          seeded = true;
+          break;
+        }
+      } catch (e) {}
+      await sleep(1000);
     }
-    if (!ready) throw new Error('الريبو الجديد مش جاهز، جرّب تاني');
+    if (!seeded) throw new Error('الريبو الجديد مش جاهز، جرّب تاني');
+    await sleep(1200);
 
     const config = { appName: appName, accent: accent, logo: logo, modules: modules, settings: body.settings || {} };
-    await gh('/repos/' + OWNER + '/' + repo + '/contents/hell.config.json', {
-      method: 'PUT',
-      body: JSON.stringify({
-        message: 'Configure app',
-        content: Buffer.from(JSON.stringify(config, null, 2)).toString('base64'),
-        branch: 'main'
-      })
-    });
+    const configBody = Buffer.from(JSON.stringify(config, null, 2)).toString('base64');
+
+    let configOk = false;
+    for (let attempt = 0; attempt < 3 && !configOk; attempt += 1) {
+      let sha = null;
+      try {
+        const existing = await gh('/repos/' + OWNER + '/' + repo + '/contents/hell.config.json?ref=main');
+        sha = existing.sha;
+      } catch (e) {
+        sha = null;
+      }
+      const payload = { message: 'Configure app', content: configBody, branch: 'main' };
+      if (sha) payload.sha = sha;
+      await gh('/repos/' + OWNER + '/' + repo + '/contents/hell.config.json', {
+        method: 'PUT',
+        body: JSON.stringify(payload)
+      });
+      await sleep(1000);
+      const check = await gh('/repos/' + OWNER + '/' + repo + '/contents/hell.config.json?ref=main');
+      const written = JSON.parse(Buffer.from(check.content, 'base64').toString('utf8'));
+      configOk = written.appName === appName;
+    }
+    if (!configOk) throw new Error('مش قادر أثبت إعدادات التطبيق في الريبو');
 
     let dispatched = false;
     for (let i = 0; i < 8; i += 1) {

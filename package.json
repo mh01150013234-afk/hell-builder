@@ -1,0 +1,6 @@
+{
+  "name": "hell-builder",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Hell Builder - pick modules, build an Android APK"
+}

@@ -351,29 +351,34 @@
   }
 
   function openPreview() {
-    var owner = state.meta.owner;
-    var template = state.meta.template;
-    if (!owner) return;
-    var base = 'https://raw.githubusercontent.com/' + owner + '/' + template + '/main/app/src/main/assets/';
-    var mods = orderedSelected().map(function (m) { return { id: m.id, title: m.title, icon: m.icon }; });
+    if (!state.meta.owner) return;
+    var asset = function (path) { return '/api/asset?path=' + path + '&v=2'; };
+    var mods = orderedSelected().map(function (m) {
+      return { id: m.id, title: m.title, icon: m.icon, native: m.native !== false };
+    });
     var configJs = 'window.HELL_CONFIG = ' + JSON.stringify({
       appName: state.appName || 'تطبيقي',
       accent: state.accent,
-      modules: mods,
+      modules: mods.map(function (m) { return { id: m.id, title: m.title, icon: m.icon }; }),
       settings: {}
     }) + ';';
     var scripts = mods.map(function (m) {
-      return '<script src="' + base + 'modules/' + m.id + '.js"><\/script>';
+      if (m.native) return '<script src="' + asset('modules/' + m.id + '.js') + '"></script>';
+      var title = JSON.stringify(m.title || m.id);
+      return '<script>Hell.registerModule({id:' + JSON.stringify(m.id) + ',render:function(root){' +
+        'var c=Hell.el("div","card");c.appendChild(Hell.el("h2","h2",' + title + '));' +
+        'c.appendChild(Hell.el("p","muted","موديول مضاف يدويًا — شاشته الحقيقية بتتولد وقت البناء."));' +
+        'root.appendChild(c);}});</script>';
     }).join('');
     var html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
-      '<link rel="stylesheet" href="' + base + 'style.css">' +
-      '<script>' + configJs + '<\/script>' +
-      '<script src="' + base + 'hell.js"><\/script></head><body>' +
+      '<link rel="stylesheet" href="' + asset('style.css') + '">' +
+      '<script>' + configJs + '</script>' +
+      '<script src="' + asset('hell.js') + '"></script></head><body>' +
       '<div id="app"><header id="topbar"><div id="brand"><span id="brandDot"></span>' +
       '<span id="appTitle"></span></div><button id="aboutBtn" class="icon-btn">؟</button></header>' +
       '<main id="screen"></main><nav id="tabbar"></nav></div>' +
-      scripts + '<script>Hell.start();<\/script></body></html>';
+      scripts + '<script>Hell.start();</script></body></html>';
     $('previewFrame').srcdoc = html;
     $('previewOverlay').classList.remove('hidden');
   }
