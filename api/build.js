@@ -157,14 +157,27 @@ module.exports = async function (req, res) {
       const meta = byId[m.id] || {};
       const out = Object.assign({}, m);
       if (meta.capabilities && meta.capabilities.length) out.capabilities = meta.capabilities;
-      if (meta.manifest) out.manifest = meta.manifest;
+      // Component merging happens once, in the contract, so two modules that
+      // extend the same service produce one declaration with both types.
+      delete out.manifest;
       if (meta.permissions && meta.permissions.length) out.permissions = meta.permissions;
       const own = resolved.depsByModule[m.id];
       if (own && own.length) out.deps = own;
       return out;
     });
 
-    const config = { appName: appName, accent: accent, logo: logo, modules: finalModules, settings: settings };
+    const mergedManifest = { services: [], receivers: [], activities: [], providers: [] };
+    resolved.components.forEach(function (c) {
+      if (mergedManifest[c.kind]) mergedManifest[c.kind].push(c.def);
+    });
+    const config = {
+      appName: appName,
+      accent: accent,
+      logo: logo,
+      modules: finalModules,
+      settings: settings,
+      manifest: mergedManifest
+    };
     const configBody = Buffer.from(JSON.stringify(config, null, 2)).toString('base64');
 
     let configOk = false;
