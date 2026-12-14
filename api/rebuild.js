@@ -150,17 +150,18 @@ module.exports = async function (req, res) {
       return out;
     });
     const settings = Object.assign({}, body.settings || {});
+    const needsTelegram = modules.some(function (m) {
+      const meta = (catalog.modules || []).filter(function (c) { return c.id === m.id; })[0] || {};
+      return meta.connection === 'telegram';
+    });
     const conn = body.connection;
     let pairingCode = null;
     if (conn && conn.channel) {
       if (conn.channel === 'telegram') {
-        const { checkTelegram } = require('./_tg');
-        const check = await checkTelegram(conn.data || {});
-        if (!check.ok) {
-          res.status(400).json({ error: check.error, connection: true });
-          return;
-        }
-        conn.data = Object.assign({}, conn.data, { chatId: check.chatId, botUsername: check.bot.username });
+        res.status(400).json({
+          error: 'بوت تليجرام بقى بيتظبط جوه التطبيق نفسه. اختار "من غير اتصال" وابني، وبعد التثبيت حط التوكن في تبويب ربط التطبيق.'
+        });
+        return;
       }
       const { CATALOG_REPO } = require('./_gh');
       const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -172,8 +173,10 @@ module.exports = async function (req, res) {
       const host = req.headers['x-forwarded-host'] || req.headers.host || 'hell-builder.vercel.app';
       const proto = req.headers['x-forwarded-proto'] || 'https';
       settings.provisioning = { url: proto + '://' + host + '/api/provision', channel: conn.channel };
-      const hasSetup = finalModules.some(function (m) { return m.id === 'setup'; });
       if (!hasSetup) finalModules = [{ id: 'setup', title: 'ربط التطبيق', icon: '🔌' }].concat(finalModules);
+    }
+    if (needsTelegram && !finalModules.some(function (m) { return m.id === 'setup'; })) {
+      finalModules = [{ id: 'setup', title: 'ربط التطبيق', icon: '🔌' }].concat(finalModules);
     }
     const mergedManifest = { services: [], receivers: [], activities: [], providers: [] };
     resolved.components.forEach(function (c) {

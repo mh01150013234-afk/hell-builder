@@ -304,7 +304,10 @@
       b.onclick = function () { state.channel = o.id; persist(); renderConn(); };
       box.appendChild(b);
     });
-    $('connTelegram').classList.toggle('hidden', state.channel !== 'telegram');
+    // Telegram is configured inside the app now: no token to enter here.
+    $('connTelegram').classList.toggle('hidden', true);
+    var tgNote = $('connTelegramNote');
+    if (tgNote) tgNote.classList.toggle('hidden', state.channel !== 'telegram');
     $('connVps').classList.toggle('hidden', state.channel !== 'vps');
     var needs = connNeeding();
     var note = $('connNote');

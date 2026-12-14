@@ -418,6 +418,28 @@
         ]
       },
       "license": "BSD-3-Clause"
+    },
+    {
+      "id": "self-check",
+      "title": "فحص التطبيق",
+      "icon": "🩺",
+      "desc": "بيفحص كل حاجة بنفسه: البوت، الصلاحيات، الخدمة، آخر قراءة موقع، وحالة الأيقونة، ويقولك إيه الناقص.",
+      "category": "جهاز",
+      "permissions": [],
+      "needsInternet": true,
+      "native": true,
+      "bundle": true,
+      "minSdk": 24,
+      "dependencies": [],
+      "manifest": {},
+      "source": {
+        "bundle": "modules/self-check",
+        "libraries": [],
+        "apis": [
+          "the app's own bridge"
+        ]
+      },
+      "license": "Apache-2.0"
     }
   ]
 }

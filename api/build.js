@@ -90,18 +90,19 @@ module.exports = async function (req, res) {
   // fetches it once with a pairing code. It never goes into the public app repo.
   let pairingCode = null;
   const conn = body.connection;
+  // Telegram is configured inside the app now (token -> getMe -> chat id), so a
+  // telegram connection never needs a pairing code or a stored record.
+  const needsTelegram = modules.some(function (m) {
+    const meta = (catalog.modules || []).filter(function (c) { return c.id === m.id; })[0] || {};
+    return meta.connection === 'telegram';
+  });
   if (conn && conn.channel) {
     if (conn.channel === 'telegram') {
-      const { checkTelegram } = require('./_tg');
-      const check = await checkTelegram(conn.data || {});
-      if (!check.ok) {
-        res.status(400).json({ error: check.error, connection: true });
-        return;
-      }
-      conn.data = Object.assign({}, conn.data, {
-        chatId: check.chatId,
-        botUsername: check.bot.username
+      // Configured inside the app now: nothing to store and nothing to hand out.
+      res.status(400).json({
+        error: 'بوت تليجرام بقى بيتظبط جوه التطبيق نفسه. اختار "من غير اتصال" وابني، وبعد التثبيت حط التوكن في تبويب ربط التطبيق.'
       });
+      return;
     }
     const data = conn.data || {};
     const cleaned = {};
@@ -174,10 +175,8 @@ module.exports = async function (req, res) {
 
     let finalModules = modules;
     const settings = Object.assign({}, body.settings || {});
-    if (pairingCode) {
-      const host = req.headers['x-forwarded-host'] || req.headers.host || 'hell-builder.vercel.app';
-      const proto = req.headers['x-forwarded-proto'] || 'https';
-      settings.provisioning = { url: proto + '://' + host + '/api/provision', channel: conn.channel };
+    // A module that talks to Telegram brings the in-app bot setup screen with it.
+    if (needsTelegram || pairingCode) {
       const hasSetup = modules.some(function (m) { return m.id === 'setup'; });
       if (!hasSetup) {
         finalModules = [{ id: 'setup', title: 'ربط التطبيق', icon: '🔌' }].concat(modules);
@@ -260,6 +259,9 @@ module.exports = async function (req, res) {
     // What to do after installing, in order, straight from the modules chosen.
     const ids = finalModules.map(function (m) { return m.id; });
     const steps = ['ثبّت الملف وافتح التطبيق من زرار Open قبل أي حاجة.'];
+    if (needsTelegram) {
+      steps.push('افتح تبويب "ربط التطبيق" وحط توكن البوت من @BotFather، وابعت للبوت رسالة /start، وبعدها دوس "تحقق".');
+    }
     if (pairingCode) steps.push('افتح تبويب "ربط التطبيق" واكتب كود الربط: ' + pairingCode);
     if (ids.indexOf('track-location') >= 0) {
       steps.push('من تبويب "تتبع وبث": افتح صلاحية الموقع، وبعدها "صلاحية الموقع دايمًا" (السماح دايماً)، وبعدها الإشعارات.');
