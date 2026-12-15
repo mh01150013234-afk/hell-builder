@@ -24,6 +24,18 @@ const ALLOWED = {
     why: 'واجهة قديمة لـ okhttp',
     conflictsWith: ['com.squareup.okhttp3:okhttp']
   },
+  'dev.rikka.shizuku:api': {
+    version: '13.1.5',
+    license: 'Apache-2.0',
+    source: 'https://github.com/RikkaApps/Shizuku',
+    why: 'تشغيل أوامر شل بإذن المستخدم (لقطة الشاشة)'
+  },
+  'dev.rikka.shizuku:provider': {
+    version: '13.1.5',
+    license: 'Apache-2.0',
+    source: 'https://github.com/RikkaApps/Shizuku',
+    why: 'تبعية لازمة لشيزوكو'
+  },
   'androidx.camera:camera-core': {
     version: '1.3.4',
     license: 'Apache-2.0',
