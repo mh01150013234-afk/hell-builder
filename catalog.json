@@ -865,6 +865,39 @@
       },
       "license": "Apache-2.0",
       "bot": []
+    },
+    {
+      "id": "usage-stats",
+      "title": "استخدام التطبيقات",
+      "icon": "📊",
+      "desc": "إيه التطبيقات اللي اتفتحت وإمتى ولكام دقيقة، من سجل استخدام أندرويد. محتاج «الوصول للاستخدام» من الإعدادات.",
+      "category": "جهاز",
+      "permissions": [
+        "android.permission.PACKAGE_USAGE_STATS"
+      ],
+      "needsInternet": true,
+      "native": false,
+      "bundle": true,
+      "minSdk": 24,
+      "capabilities": [
+        "commands"
+      ],
+      "connection": "none",
+      "dependencies": [],
+      "manifest": {},
+      "source": {
+        "bundle": true,
+        "files": [
+          "modules/usage-stats/screen.js"
+        ],
+        "apis": [
+          "UsageStatsManager",
+          "AppOpsManager",
+          "ACTION_USAGE_ACCESS_SETTINGS"
+        ],
+        "libraries": []
+      },
+      "license": "Apache-2.0"
     }
   ]
 }
