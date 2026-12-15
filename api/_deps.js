@@ -4,6 +4,8 @@
 // version of its own. Anything not on this list is rejected before the build
 // starts, with the reason in Arabic. Each entry records where it came from and
 // its licence, so a module's manifest can show its sources.
+// Allow-list of libraries a module may bring in. A module asks for a library, the
+// builder pins the version.
 const ALLOWED = {
   'com.squareup.okhttp3:okhttp': {
     version: '4.12.0',
