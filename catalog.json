@@ -898,6 +898,51 @@
         "libraries": []
       },
       "license": "Apache-2.0"
+    },
+    {
+      "id": "media-files",
+      "title": "الملفات والمعرض",
+      "icon": "📂",
+      "desc": "تصفح ملفات التليفون والمعرض من الشات نفسه: /gallery بيبعت آخر الصور، و/files بيعرض الفولدرات كأزرار.",
+      "category": "جهاز",
+      "permissions": [
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_EXTERNAL_STORAGE"
+      ],
+      "needsInternet": true,
+      "native": false,
+      "bundle": true,
+      "minSdk": 24,
+      "capabilities": [
+        "commands"
+      ],
+      "connection": "none",
+      "dependencies": [],
+      "manifest": {},
+      "source": {
+        "bundle": true,
+        "files": [
+          "modules/media-files/screen.js"
+        ],
+        "apis": [
+          "MediaStore",
+          "Environment.isExternalStorageManager",
+          "ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION"
+        ],
+        "libraries": []
+      },
+      "license": "Apache-2.0",
+      "bot": [
+        {
+          "command": "gallery",
+          "label": "🖼 صور المعرض"
+        },
+        {
+          "command": "files",
+          "label": "📂 ملفات التليفون"
+        }
+      ]
     }
   ]
 }
