@@ -16,6 +16,7 @@ const SHELL = [
   'settings.gradle.kts',
   'gradle.properties',
   'app/build.gradle.kts',
+  'app/proguard-rules.pro',
   'app/src/main/res/xml/file_paths.xml',
   'app/src/main/java/com/hellbuilder/app/App.kt',
   'app/src/main/java/com/hellbuilder/app/MainActivity.kt',
